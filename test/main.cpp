@@ -25,6 +25,8 @@
 // #include "src/case_study_MQSRPDE.cpp"
 // #include "src/case_study_MQSRPDE_PM10.cpp"
 
+// #include "src/mqsrpde_test1_trial3.cpp"
+
 
 int main(int argc, char **argv){
   // start testing
