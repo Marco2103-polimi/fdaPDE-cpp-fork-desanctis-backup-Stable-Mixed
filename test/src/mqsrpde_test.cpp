@@ -43,286 +43,284 @@ using fdapde::testing::read_csv;
 using namespace std::chrono;  // for time comparison 
 
 
-// // NUOVI TEST POST-TESI
+// // // NUOVI TEST POST-TESI
 
 
-// test 1 
-//    domain:       unit square
-//    sampling:     locations != nodes
-//    penalization: constant coefficients PDE
-//    covariates:   no
-//    BC:           no
-//    order FE:     1
-TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
+// // test 1 
+// //    domain:       unit square
+// //    sampling:     locations != nodes
+// //    penalization: constant coefficients PDE
+// //    covariates:   no
+// //    BC:           no
+// //    order FE:     1
+// TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 
-    // path test   
-    std::string test_number = "1"; 
-    std::string R_path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/models/MQSRPDE/Tests/Test_" + test_number; 
+//     // path test   
+//     std::string test_number = "1"; 
+//     std::string R_path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/models/MQSRPDE/Tests/Test_" + test_number; 
 
-    std::string trial_number = "3"; 
-    R_path = R_path + "/trial_" + trial_number;  
-    const unsigned int max_iter_fpirls = 100; 
-    std::string single_name; 
-    std::string multiple_name; 
+//     std::string trial_number = "3"; 
+//     R_path = R_path + "/trial_" + trial_number;  
+//     const unsigned int max_iter_fpirls = 100; 
+//     std::string single_name; 
+//     std::string multiple_name; 
 
-    if(max_iter_fpirls == 200){
-        single_name = "single"; 
-        multiple_name = "multiple"; 
-    } else{
-        single_name = "single_fpirls" + std::to_string(max_iter_fpirls);
-        multiple_name = "multiple_fpirls" + std::to_string(max_iter_fpirls);
-    }
+//     if(max_iter_fpirls == 200){
+//         single_name = "single"; 
+//         multiple_name = "multiple"; 
+//     } else{
+//         single_name = "single_fpirls" + std::to_string(max_iter_fpirls);
+//         multiple_name = "multiple_fpirls" + std::to_string(max_iter_fpirls);
+//     }
 
-    const unsigned int sim_to_start = 1; 
-    const unsigned int n_sim = 50;
-    const std::string gcv_refinement = "fine"; 
-    double lambdas_step; 
-    if(gcv_refinement == "lasco"){
-        lambdas_step = 0.5; 
-    } 
-    if(gcv_refinement == "fine"){
-        lambdas_step = 0.1; 
-    } 
+//     const unsigned int sim_to_start = 1; 
+//     const unsigned int n_sim = 50;
+//     const std::string gcv_refinement = "fine"; 
+//     double lambdas_step; 
+//     if(gcv_refinement == "lasco"){
+//         lambdas_step = 0.5; 
+//     } 
+//     if(gcv_refinement == "fine"){
+//         lambdas_step = 0.1; 
+//     } 
 
-    // define domain
-    MeshLoader<Triangulation<2, 2>> domain("unit_square_25");  //  mesh coarse: "unit_square_test7"      
-    const std::string lambda_selection = "gcv_smooth_eps1e-1";  
+//     // define domain
+//     MeshLoader<Triangulation<2, 2>> domain("unit_square_25");  //  mesh coarse: "unit_square_test7"      
+//     const std::string lambda_selection = "gcv_smooth_eps1e-1";  
 
-    const bool single_est = true;
-    const bool mult_est = true; 
-    const std::vector<std::string> methods = {"mult"};    // "mult", "PP", "PP_new"
-    const unsigned int max_iter_multiple = 50; 
-    const double gamma0 = 1.; 
+//     const bool single_est = true;
+//     const bool mult_est = true; 
+//     const std::vector<std::string> methods = {"mult"};    // "mult", "PP", "PP_new"
+//     const unsigned int max_iter_multiple = 50; 
+//     const double gamma0 = 1.; 
 
-    // rhs 
-    DMatrix<double> u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
+//     // rhs 
+//     DMatrix<double> u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
 
-    // // lap 
-    // if(pde_type != "iso")
-    //     std::cout << "ERROR: YOU WANT TO USE K = I BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
-    // auto L = -laplacian<FEM>(); 
-    // PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);  
+//     // // lap 
+//     // if(pde_type != "iso")
+//     //     std::cout << "ERROR: YOU WANT TO USE K = I BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
+//     // auto L = -laplacian<FEM>(); 
+//     // PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);  
 
-    // // K = K_true
-    // if(pde_type != "_Ktrue")
-    //     std::cout << "ERROR: YOU WANT TO USE K = K_true BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
-    // SMatrix<2> K = read_csv<double>(R_path + "/data/true/K_true.csv"); 
-    // auto L = -diffusion<FEM>(K);   // anisotropic diffusion 
-    // PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+//     // // K = K_true
+//     // if(pde_type != "_Ktrue")
+//     //     std::cout << "ERROR: YOU WANT TO USE K = K_true BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
+//     // SMatrix<2> K = read_csv<double>(R_path + "/data/true/K_true.csv"); 
+//     // auto L = -diffusion<FEM>(K);   // anisotropic diffusion 
+//     // PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
 
-    // define statistical model
-    std::vector<double> alphas = {0.01, 0.02, 0.03,   // ATT: aggiunto 3%
-                                  0.05, 0.10, 0.25, 0.50, 0.75, 
-                                  0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99}; 
+//     // define statistical model
+//     std::vector<double> alphas = {0.01, 0.02, 0.03,   // ATT: aggiunto 3%
+//                                   0.05, 0.10, 0.25, 0.50, 0.75, 
+//                                   0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99}; 
 
-    // Read locs
-    DMatrix<double> loc = read_csv<double>(R_path + "/locs.csv"); 
+//     // Read locs
+//     DMatrix<double> loc = read_csv<double>(R_path + "/locs.csv"); 
 
-    // Simulations 
-    // std::vector<unsigned int> simulations = {25}; //  {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}; 
+//     // Simulations 
+//     // std::vector<unsigned int> simulations = {25}; //  {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}; 
     
     
-    // Single estimations
-    if(single_est){
-        std::cout << "-----------------------SINGLE running---------------" << std::endl;
-        for(auto sim = sim_to_start; sim <= n_sim; ++sim){
+//     // Single estimations
+//     if(single_est){
+//         std::cout << "-----------------------SINGLE running---------------" << std::endl;
+//         for(auto sim = sim_to_start; sim <= n_sim; ++sim){
 
-                std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
+//                 std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
 
-                // K = K_est
-                SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
-                auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
-                PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+//                 // K = K_est
+//                 SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
+//                 auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
+//                 PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
 
-                // load data from .csv files
-                DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
-                unsigned int idx = 0; 
-                //std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type +  "/" + lambda_selection; 
-                std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim)  + "/" + single_name +  "/" + lambda_selection + "/" + gcv_refinement; 
+//                 // load data from .csv files
+//                 DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
+//                 unsigned int idx = 0; 
+//                 //std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type +  "/" + lambda_selection; 
+//                 std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim)  + "/" + single_name +  "/" + lambda_selection + "/" + gcv_refinement; 
 
-                BlockFrame<double, int> df;
-                df.insert(OBSERVATIONS_BLK, y);
+//                 BlockFrame<double, int> df;
+//                 df.insert(OBSERVATIONS_BLK, y);
 
-                for(double alpha : alphas){
+//                 for(double alpha : alphas){
 
-                    unsigned int alpha_int = alphas[idx]*100; 
-                    double lambda; 
-                    std::ifstream fileLambda(solution_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
-                    if(fileLambda.is_open()){
-                        fileLambda >> lambda; 
-                        fileLambda.close();
-                    }
+//                     unsigned int alpha_int = alphas[idx]*100; 
+//                     double lambda; 
+//                     std::ifstream fileLambda(solution_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//                     if(fileLambda.is_open()){
+//                         fileLambda >> lambda; 
+//                         fileLambda.close();
+//                     }
 
-                    // Start measuring time
-                    auto start_time_single = high_resolution_clock::now();
+//                     // Start measuring time
+//                     auto start_time_single = high_resolution_clock::now();
 
-                    QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
-                    model.set_spatial_locations(loc);
-                    model.set_lambda_D(lambda);
-                    model.set_data(df);
-                    model.set_fpirls_max_iter(max_iter_fpirls); 
+//                     QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
+//                     model.set_spatial_locations(loc);
+//                     model.set_lambda_D(lambda);
+//                     model.set_data(df);
+//                     model.set_fpirls_max_iter(max_iter_fpirls); 
 
-                    // solve smoothing problem
-                    model.init();
-                    model.solve();
+//                     // solve smoothing problem
+//                     model.init();
+//                     model.solve();
 
-                    // Stop measuring time
-                    auto stop_time_single = high_resolution_clock::now();
-                    auto duration_single = duration_cast<milliseconds>(stop_time_single - start_time_single).count();
-                    std::cout << "Execution time Single: " << duration_single << " ms" << std::endl;
+//                     // Stop measuring time
+//                     auto stop_time_single = high_resolution_clock::now();
+//                     auto duration_single = duration_cast<milliseconds>(stop_time_single - start_time_single).count();
+//                     std::cout << "Execution time Single: " << duration_single << " ms" << std::endl;
 
-                    // Save solution
-                    DMatrix<double> computedF = model.f();
-                    const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                    std::ofstream filef(solution_path + "/f_" + std::to_string(alpha_int) + ".csv");
-                    if(filef.is_open()){
-                        filef << computedF.format(CSVFormatf);
-                        filef.close();
-                    }
+//                     // Save solution
+//                     DMatrix<double> computedF = model.f();
+//                     const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                     std::ofstream filef(solution_path + "/f_" + std::to_string(alpha_int) + ".csv");
+//                     if(filef.is_open()){
+//                         filef << computedF.format(CSVFormatf);
+//                         filef.close();
+//                     }
 
-                    DMatrix<double> computedFn = model.Psi()*model.f();
-                    const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                    std::ofstream filefn(solution_path + "/fn_" + std::to_string(alpha_int) + ".csv");
-                    if(filefn.is_open()){
-                        filefn << computedFn.format(CSVFormatfn);
-                        filefn.close();
-                    }
+//                     DMatrix<double> computedFn = model.Psi()*model.f();
+//                     const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                     std::ofstream filefn(solution_path + "/fn_" + std::to_string(alpha_int) + ".csv");
+//                     if(filefn.is_open()){
+//                         filefn << computedFn.format(CSVFormatfn);
+//                         filefn.close();
+//                     }
 
-                    std::ofstream file_time_single(solution_path + "/time_" + std::to_string(alpha_int) + ".csv"); 
-                    if(file_time_single.is_open()) {
-                        file_time_single << duration_single << "\n"; // Write execution time
-                        file_time_single.close();
-                    }
-
-
-                    idx++;
-                }
-
-        }
+//                     std::ofstream file_time_single(solution_path + "/time_" + std::to_string(alpha_int) + ".csv"); 
+//                     if(file_time_single.is_open()) {
+//                         file_time_single << duration_single << "\n"; // Write execution time
+//                         file_time_single.close();
+//                     }
 
 
-    }
+//                     idx++;
+//                 }
+
+//         }
 
 
-    // Simultaneous estimations
-    if(mult_est){
-
-        for(std::string method : methods){  
-            bool force; 
-            bool processing; 
-            if(method == "mult"){
-                processing = false; 
-                force = false; 
-                std::cout << "-------------------------MULTIPLE running-----------------" << std::endl;
-            }
-            if(method == "PP"){
-                processing = true; 
-                force = false; 
-                std::cout << "-------------------------PP running-----------------" << std::endl;
-            }
-            if(method == "PP_new"){
-                processing = true; 
-                force = true; 
-                std::cout << "-------------------------PP new running-----------------" << std::endl;
-            }
-
-            for(auto sim = sim_to_start; sim <= n_sim; ++sim){
-
-                std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
-
-                // K = K_est
-                SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
-                auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
-                PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+//     }
 
 
-                // std::string solution_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/mult_est" + pde_type + "/" + lambda_selection;
-                // std::string lambda_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type + "/" + lambda_selection; 
-                std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) +  "/" + multiple_name + "/" + lambda_selection + "/" + gcv_refinement;
-                std::string lambda_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/" + single_name + "/" + lambda_selection + "/" + gcv_refinement; 
+//     // Simultaneous estimations
+//     if(mult_est){
 
-                // use optimal lambda to avoid possible numerical issues
-                DMatrix<double> lambdas;
-                DVector<double> lambdas_temp; 
-                lambdas_temp.resize(alphas.size());
-                for(std::size_t idx = 0; idx < alphas.size(); ++idx){
-                    unsigned int alpha_int = alphas[idx]*100;  
-                    std::ifstream fileLambdas(lambda_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
-                    if(fileLambdas.is_open()){
-                        fileLambdas >> lambdas_temp(idx); 
-                        fileLambdas.close();
-                    }
-                }
-                lambdas = lambdas_temp;    
+//         for(std::string method : methods){  
+//             bool force; 
+//             bool processing; 
+//             if(method == "mult"){
+//                 processing = false; 
+//                 force = false; 
+//                 std::cout << "-------------------------MULTIPLE running-----------------" << std::endl;
+//             }
+//             if(method == "PP"){
+//                 processing = true; 
+//                 force = false; 
+//                 std::cout << "-------------------------PP running-----------------" << std::endl;
+//             }
+//             if(method == "PP_new"){
+//                 processing = true; 
+//                 force = true; 
+//                 std::cout << "-------------------------PP new running-----------------" << std::endl;
+//             }
 
-                // load data from .csv files
-                DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
+//             for(auto sim = sim_to_start; sim <= n_sim; ++sim){
 
-                // set model data
-                BlockFrame<double, int> df;
-                df.insert(OBSERVATIONS_BLK, y);
+//                 std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
 
-                // Start measuring time
-                auto start_time_mult = high_resolution_clock::now();
-
-                MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
-                model.set_spatial_locations(loc);
-                model.set_preprocess_option(processing); 
-                model.set_forcing_option(force);            
-                model.setLambdas_D(lambdas);
-                model.set_data(df);
-                model.set_max_iter(max_iter_multiple); 
-                model.set_gamma_init(gamma0); 
-                model.set_maxiter_fpirls_single(max_iter_fpirls); 
-
-                // solve smoothing problem
-                model.init();
-                model.solve();
-
-                // Stop measuring time
-                auto stop_time_mult = high_resolution_clock::now();
-                auto duration_mult = duration_cast<milliseconds>(stop_time_mult - start_time_mult).count();
-                std::cout << "Execution time Multiple: " << duration_mult << " ms" << std::endl;
-
-                // Save solution
-                if(method == "mult"){
-                    DMatrix<double> computedF = model.f();
-                    const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                    std::ofstream filef(solution_path + "/f_all.csv");
-                    if(filef.is_open()){
-                        filef << computedF.format(CSVFormatf);
-                        filef.close();
-                    }
-
-                    DMatrix<double> computedFn = model.Psi_mult()*model.f();
-                    const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                    std::ofstream filefn(solution_path + "/fn_all.csv");
-                    if(filefn.is_open()){
-                        filefn << computedFn.format(CSVFormatfn);
-                        filefn.close();
-                    }
-
-                    std::ofstream file_time_mult(solution_path + "/time_all.csv"); 
-                    if(file_time_mult.is_open()) {
-                        file_time_mult << duration_mult << "\n"; // Write execution time
-                        file_time_mult.close();
-                    }
+//                 // K = K_est
+//                 SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
+//                 auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
+//                 PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
 
 
+//                 // std::string solution_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/mult_est" + pde_type + "/" + lambda_selection;
+//                 // std::string lambda_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type + "/" + lambda_selection; 
+//                 std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) +  "/" + multiple_name + "/" + lambda_selection + "/" + gcv_refinement;
+//                 std::string lambda_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/" + single_name + "/" + lambda_selection + "/" + gcv_refinement; 
 
-                } 
+//                 // use optimal lambda to avoid possible numerical issues
+//                 DMatrix<double> lambdas;
+//                 DVector<double> lambdas_temp; 
+//                 lambdas_temp.resize(alphas.size());
+//                 for(std::size_t idx = 0; idx < alphas.size(); ++idx){
+//                     unsigned int alpha_int = alphas[idx]*100;  
+//                     std::ifstream fileLambdas(lambda_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//                     if(fileLambdas.is_open()){
+//                         fileLambdas >> lambdas_temp(idx); 
+//                         fileLambdas.close();
+//                     }
+//                 }
+//                 lambdas = lambdas_temp;    
+
+//                 // load data from .csv files
+//                 DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
+
+//                 // set model data
+//                 BlockFrame<double, int> df;
+//                 df.insert(OBSERVATIONS_BLK, y);
+
+//                 // Start measuring time
+//                 auto start_time_mult = high_resolution_clock::now();
+
+//                 MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
+//                 model.set_spatial_locations(loc);
+//                 model.set_preprocess_option(processing); 
+//                 model.set_forcing_option(force);            
+//                 model.setLambdas_D(lambdas);
+//                 model.set_data(df);
+//                 model.set_max_iter(max_iter_multiple); 
+//                 model.set_gamma_init(gamma0); 
+//                 model.set_maxiter_fpirls_single(max_iter_fpirls); 
+
+//                 // solve smoothing problem
+//                 model.init();
+//                 model.solve();
+
+//                 // Stop measuring time
+//                 auto stop_time_mult = high_resolution_clock::now();
+//                 auto duration_mult = duration_cast<milliseconds>(stop_time_mult - start_time_mult).count();
+//                 std::cout << "Execution time Multiple: " << duration_mult << " ms" << std::endl;
+
+//                 // Save solution
+//                 if(method == "mult"){
+//                     DMatrix<double> computedF = model.f();
+//                     const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                     std::ofstream filef(solution_path + "/f_all.csv");
+//                     if(filef.is_open()){
+//                         filef << computedF.format(CSVFormatf);
+//                         filef.close();
+//                     }
+
+//                     DMatrix<double> computedFn = model.Psi_mult()*model.f();
+//                     const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                     std::ofstream filefn(solution_path + "/fn_all.csv");
+//                     if(filefn.is_open()){
+//                         filefn << computedFn.format(CSVFormatfn);
+//                         filefn.close();
+//                     }
+
+//                     std::ofstream file_time_mult(solution_path + "/time_all.csv"); 
+//                     if(file_time_mult.is_open()) {
+//                         file_time_mult << duration_mult << "\n"; // Write execution time
+//                         file_time_mult.close();
+//                     }
 
 
-            }
 
-        }
-
-    }
+//                 } 
 
 
-}
+//             }
+
+//         }
+
+//     }
 
 
+// }
 
 
 
@@ -344,7 +342,7 @@ TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 
 //     const std::string pde_type = "casc";    // "iso" "casc"
 
-//     const unsigned int sim_to_start = 1; 
+//     const unsigned int sim_to_start = 31; 
 //     const unsigned int n_sim = 50;
 //     const std::string gcv_refinement = "fine"; 
 //     double lambdas_step; 
@@ -357,7 +355,7 @@ TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 
 //     // define domain
 //     MeshLoader<Triangulation<2, 2>> domain("unit_square_25");  //  mesh coarse: "unit_square_test7"      
-//     const std::string lambda_selection = "gcv_smooth_eps1e-1.5";  
+//     std::string lambda_selection = "gcv_smooth_eps1e-1.5";    // ATT: per trial_21 ho fatto un mix di eps, ma la cartella con tutti i risultati è sempre -1.5, quindi qui non cambia nulla !   
 
 //     const bool single_est = true;
 //     const bool mult_est = true; 
@@ -420,13 +418,14 @@ TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 //                 // load data from .csv files
 //                 DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
 //                 unsigned int idx = 0; 
-//                 //std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type +  "/" + lambda_selection; 
-//                 std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/"+  pde_type + "/single" +  "/" + lambda_selection + "/" + gcv_refinement; 
-
+                
 //                 BlockFrame<double, int> df;
 //                 df.insert(OBSERVATIONS_BLK, y);
 
 //                 for(double alpha : alphas){
+
+
+//                     std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/"+  pde_type + "/single" +  "/" + lambda_selection + "/" + gcv_refinement; 
 
 //                     unsigned int alpha_int = alphas[idx]*100; 
 //                     double lambda; 
@@ -520,16 +519,16 @@ TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 //                 PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
 
 
-//                 // std::string solution_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/mult_est" + pde_type + "/" + lambda_selection;
-//                 // std::string lambda_path = R_path + "/data/simulations/sim_" + std::to_string(sim) + "/single_est" + pde_type + "/" + lambda_selection; 
 //                 std::string solution_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/" +  pde_type +  "/multiple/" + lambda_selection + "/" + gcv_refinement;
 //                 std::string lambda_path = R_path + "/simulations/sim_" + std::to_string(sim) + "/"+  pde_type + "/single/" + lambda_selection + "/" + gcv_refinement; 
+
 
 //                 // use optimal lambda to avoid possible numerical issues
 //                 DMatrix<double> lambdas;
 //                 DVector<double> lambdas_temp; 
 //                 lambdas_temp.resize(alphas.size());
 //                 for(std::size_t idx = 0; idx < alphas.size(); ++idx){
+
 //                     unsigned int alpha_int = alphas[idx]*100;  
 //                     std::ifstream fileLambdas(lambda_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
 //                     if(fileLambdas.is_open()){
@@ -1858,3 +1857,236 @@ TEST(mqsrpde_test1, laplacian_nonparametric_samplingatlocations) {
 //     }
 
 // }
+
+
+
+
+// test 2_review 
+//    domain:       unit square
+//    sampling:     locations != nodes
+//    penalization: constant coefficients PDE
+//    covariates:   yes
+//    BC:           no
+//    order FE:     1
+TEST(mqsrpde_test2_ST_review, trial1_run) {
+    
+    // path test  
+    const std::string trial_number = "4_ST"; 
+    std::string R_path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/models/MQSRPDE/Tests/Test_2_review/trial_" + trial_number; 
+
+    const unsigned int n_sim = 50;       // 50; l'ultima run che avevo era 50 e poi run da 21 a 50
+    // std::vector<unsigned int> sims = {7, 15, 16};
+    const unsigned int sim_start = 1; 
+    const std::string gcv_refinement = "fine"; 
+
+    const std::string gamma_str = "1";
+    const double gamma_value = 1.;  
+    const unsigned int max_it_convergence_loop = 20; 
+
+    // define domain
+    MeshLoader<Triangulation<2, 2>> domain("unit_square_25");  
+    const std::string lambda_selection = "eps1e-1.5"; 
+    //const std::string pde_type = "_lap";    // "_Ktrue" "_lap" "_casc"
+    const bool single_est = true;   // ATT: messo a false
+    const bool mult_est = true; 
+
+    // rhs 
+    DMatrix<double> u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
+
+    // // lap 
+    // if(pde_type != "_lap")
+    //     std::cout << "ERROR: YOU WANT TO USE K = I BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
+    // auto L = -laplacian<FEM>(); 
+    // PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);  
+
+
+    // define statistical model
+    std::vector<double> alphas = {0.01, 0.02, 0.03, 0.05, 
+                                  0.10, 0.25, 
+                                  0.50, 
+                                  0.75, 0.90, 
+                                  0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99};  
+
+    // Read locs
+    DMatrix<double> loc = read_csv<double>(R_path + "/locs.csv"); 
+    DMatrix<double> X = read_csv<double>(R_path + "/X.csv"); 
+   
+    // Single estimations
+    if(single_est){
+        std::cout << "-----------------------SINGLE running---------------" << std::endl;
+        for(auto sim = 1; sim <= n_sim; ++sim){
+
+                std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
+
+                // K = K_est
+                // if(pde_type != "_casc")
+                //     std::cout << "ERROR: YOU WANT TO USE K = K_est BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
+                SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
+                auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
+                PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+
+                // load data from .csv files
+                DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
+                unsigned int idx = 0; 
+
+                // nonparam
+                std::string solution_path = R_path + "/simulations_epsm1_1.5/sim_" + std::to_string(sim) + "/single/gcv_smooth_eps1e-1.5/" + gcv_refinement; 
+		        std::string lambda_small_path = R_path + "/simulations_epsm1_1.5/sim_" + std::to_string(sim) + "/single/gcv_smooth_eps1e-1.5/" + gcv_refinement;
+		        std::string lambda_high_path = R_path + "/simulations_epsm1_1/sim_" + std::to_string(sim) + "/single/gcv_smooth_eps1e-1/" + gcv_refinement;
+                for(double alpha : alphas){
+                    QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
+                    model.set_spatial_locations(loc);
+                    unsigned int alpha_int = alphas[idx]*100;  
+                    double lambda; 
+
+                    // scegli path gcv
+                    std::string gcv_path = "";
+                    if(alpha < 0.9){
+                    gcv_path = lambda_small_path;
+                    }else{
+                    gcv_path = solution_path;
+                    }
+
+                    std::ifstream fileLambda(gcv_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+                    if(fileLambda.is_open()){
+                        fileLambda >> lambda; 
+                        std::cout << "lambda=" << lambda << std::endl; 
+                        fileLambda.close();
+                    }
+                    model.set_lambda_D(lambda);
+
+                    // set model data
+                    BlockFrame<double, int> df;
+                    df.insert(OBSERVATIONS_BLK, y);
+                    df.insert(DESIGN_MATRIX_BLK, X);
+                    model.set_data(df);
+
+                    // solve smoothing problem
+                    model.init();
+                    model.solve();
+
+                    // Save solution
+                    DMatrix<double> computedF = model.f();
+                    const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                    std::ofstream filef(solution_path + "/f_" + std::to_string(alpha_int) + ".csv");
+                    if(filef.is_open()){
+                        filef << computedF.format(CSVFormatf);
+                        filef.close();
+                    }
+
+                    DMatrix<double> computedFn = model.Psi()*model.f();
+                    const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                    std::ofstream filefn(solution_path + "/fn_" + std::to_string(alpha_int) + ".csv");
+                    if(filefn.is_open()){
+                        filefn << computedFn.format(CSVFormatfn);
+                        filefn.close();
+                    }
+
+		            DMatrix<double> computedBeta = model.beta();
+                    const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                    std::ofstream filebeta(solution_path + "/beta_" + std::to_string(alpha_int) + ".csv");
+                    if(filebeta.is_open()){
+                        filebeta << computedBeta.format(CSVFormatbeta);
+                        filebeta.close();
+                    }
+                    
+                    idx++;
+                }
+
+        }
+
+
+    }
+
+
+    // Simultaneous estimations
+    if(mult_est){
+        for(auto sim = 1; sim <= n_sim; ++sim){
+
+                std::cout << "--------------------Simulation #" << std::to_string(sim) << "-------------" << std::endl; 
+
+                // K = K_est
+                // if(pde_type != "_casc")
+                //     std::cout << "ERROR: YOU WANT TO USE K = K_est BUT YOU ARE USING SOMETHING ELSE" << std::endl; 
+                SMatrix<2> K = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/K.csv"); 
+                auto L = -diffusion<FEM>(K);   // anisotropic diffusion  
+                PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+
+                MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
+                model.set_spatial_locations(loc);
+                model.set_preprocess_option(false); 
+                model.set_forcing_option(false);
+                model.set_max_iter(max_it_convergence_loop); 
+                model.set_gamma_init(gamma_value); 
+
+                // path
+                std::string solution_path = R_path + "/simulations_epsm1_1.5/sim_" + std::to_string(sim) + "/multiple/gcv_smooth_eps1e-1.5/" + gcv_refinement;
+                std::string lambda_small_path = R_path + "/simulations_epsm1_1.5/sim_" + std::to_string(sim) + "/single/gcv_smooth_eps1e-1.5/" + gcv_refinement; 
+ 		        std::string lambda_large_path = R_path + "/simulations_epsm1_1/sim_" + std::to_string(sim) + "/single/gcv_smooth_eps1e-1/" + gcv_refinement;
+                // use optimal lambda to avoid possible numerical issues
+                DMatrix<double> lambdas;
+                DVector<double> lambdas_temp; 
+                lambdas_temp.resize(alphas.size());
+                for(std::size_t idx = 0; idx < alphas.size(); ++idx){
+                    unsigned int alpha_int = alphas[idx]*100;  
+
+		    // scegli path gcv
+                    std::string gcv_path = "";
+                    if(alpha_int < 90){
+                        gcv_path = lambda_small_path;
+                    }else{
+                        gcv_path = lambda_large_path;
+                    }
+                    std::ifstream fileLambdas(gcv_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+                    if(fileLambdas.is_open()){
+                        fileLambdas >> lambdas_temp(idx); 
+                        std::cout << "lambdas_temp(idx)=" << lambdas_temp(idx) << std::endl; 
+                        fileLambdas.close();
+                    }
+                }
+                lambdas = lambdas_temp;                
+                model.setLambdas_D(lambdas);
+
+                // load data from .csv files
+                DMatrix<double> y = read_csv<double>(R_path + "/simulations/sim_" + std::to_string(sim) + "/y.csv");
+
+                // set model data
+                BlockFrame<double, int> df;
+                df.insert(OBSERVATIONS_BLK, y);
+                df.insert(DESIGN_MATRIX_BLK, X);
+                model.set_data(df);
+
+                // solve smoothing problem
+                model.init();
+                model.solve();
+
+                // Save solution
+                DMatrix<double> computedF = model.f();
+                const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                std::ofstream filef(solution_path + "/f_all.csv");
+                if(filef.is_open()){
+                    filef << computedF.format(CSVFormatf);
+                    filef.close();
+                }
+
+                DMatrix<double> computedFn = model.Psi_mult()*model.f();
+                const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                std::ofstream filefn(solution_path + "/fn_all.csv");
+                if(filefn.is_open()){
+                    filefn << computedFn.format(CSVFormatfn);
+                    filefn.close();
+                }
+
+		DMatrix<double> computedBeta = model.beta();
+                const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                std::ofstream filebeta(solution_path + "/beta_all.csv");
+                if(filebeta.is_open()){
+                    filebeta << computedBeta.format(CSVFormatbeta);
+                    filebeta.close();
+                }                
+ 
+        }
+    }
+
+
+}
