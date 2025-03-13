@@ -15,7 +15,7 @@
 //#include "src/strpde_test.cpp"
 //#include "src/gsrpde_test.cpp"
 //#include "src/qsrpde_test.cpp"
-#include "src/mqsrpde_test.cpp"
+// #include "src/mqsrpde_test.cpp"
 
 // functional test suite
 //#include "src/fpca_test.cpp"
@@ -23,7 +23,7 @@
 //#include "src/centering_test.cpp"
 
 // #include "src/case_study_MQSRPDE.cpp"
-// #include "src/case_study_MQSRPDE_PM10.cpp"
+#include "src/case_study_MQSRPDE_PM10.cpp"
 
 // #include "src/mqsrpde_test1_trial3.cpp"
 

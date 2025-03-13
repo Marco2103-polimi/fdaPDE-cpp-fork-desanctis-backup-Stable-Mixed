@@ -101,9 +101,9 @@ template <typename RegularizationType_>
         DVector<double> w_{};
         DiagMatrix<double> W_bar_{};
         SpMatrix<double> W_multiple_{}; 
-        DMatrix<double> X_multiple_{};
-        DMatrix<double> XtWX_multiple_{};
-        Eigen::PartialPivLU<DMatrix<double>> invXtWX_multiple_{}; 
+        SpMatrix<double> X_multiple_{};   // M from dense to sparse 
+        DMatrix<double> XtWX_multiple_{};   
+        Eigen::PartialPivLU<DMatrix<double>> invXtWX_multiple_{};   
         DMatrix<double> Q_multiple_{}; 
         DMatrix<double> H_multiple_{}; 
         DMatrix<double> U_multiple_{};
@@ -178,6 +178,9 @@ template <typename RegularizationType_>
         // Assemble matrices once and for all 
         void assemble_matrices(){
 
+
+            std::cout << "in assemble_matrices here 0" << std::endl;
+
             // room for solution 
             f_curr_.resize(h_*n_basis());
             fn_curr_.resize(h_*n_obs());
@@ -186,31 +189,48 @@ template <typename RegularizationType_>
             fn_init_.resize(h_*n_obs());
             g_init_.resize(h_*n_basis());
 
+            std::cout << "in assemble_matrices here 1" << std::endl;
+
             if(has_covariates()){
                 beta_curr_.resize(h_*q());
                 beta_init_.resize(h_*q());
             }
 
+            std::cout << "in assemble_matrices here 2" << std::endl;
+
             // set identity matrices 
             Ih_.resize(h_, h_); 
             Ih_.setIdentity();
+            std::cout << "in assemble_matrices here 3" << std::endl;
+
             In_.resize(n_obs(), n_obs()); 
             In_.setIdentity();
+            std::cout << "in assemble_matrices here 4" << std::endl;
+
             Iq_.resize(q(), q()); 
             Iq_.setIdentity();
+            std::cout << "in assemble_matrices here 5" << std::endl;
+
             Ihn_.resize(h_*n_obs(), h_*n_obs()); 
             Ihn_.setIdentity();
+            std::cout << "in assemble_matrices here 6" << std::endl;
 
             // assemble FEM, mass and stiffness matrices
             Psi_multiple_ = Kronecker(Ih_, Psi()); 
             R0_multiple_ = Kronecker(SpMatrix<double>(DiagMatrix<double>(lambdas_D)), R0());
             R1_multiple_ = Kronecker(SpMatrix<double>(DiagMatrix<double>(lambdas_D)), R1());
 
+
+            std::cout << "in assemble_matrices here 7" << std::endl;
+
             // parametric case 
             if(has_covariates()){ 
-                //std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
+
+                std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
                 X_multiple_ = Kronecker(DMatrix<double>(Ih_), X()); 
-                //std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
+                std::cout << "in assemble_matrices here 8" << std::endl;
+                std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
+
                 XtWX_multiple_.resize(h_*q(), h_*q()); 
                 H_multiple_.resize(n_obs()*h_, n_obs()*h_); 
                 //std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
@@ -288,28 +308,43 @@ template <typename RegularizationType_>
     void MQSRPDE<RegularizationType>::init_model() {
 
         // Assemble matrices
+        std::cout << "in mqsrpde here 0" << std::endl;
         assemble_matrices();  
+        std::cout << "in mqsrpde here 1" << std::endl;
 
         double J_init = 0.;  // degub
 
         // Definition of h QSRPDE models for initialization 
         for(std::size_t j = 0; j < h_; ++j){
+
+
             Sampling s = SamplingBase<This>::sampling(); 
             QSRPDE<SpaceOnly> model_j(pde(), s, alphas_[j]);
 
             // solver initialization
+            std::cout << "in mqsrpde here j=" << j << "here 1" << std::endl;
             model_j.data() = data();
+            std::cout << "in mqsrpde here j=" << j << "here 2" << std::endl;
             model_j.set_lambda_D(lambdas_D[j]); 
+            std::cout << "in mqsrpde here j=" << j << "here 3" << std::endl;
             //std::cout << "dim this->locs() in init_model = " << this->locs().rows() << std::endl; 
             model_j.set_spatial_locations(this->locs());
+            std::cout << "in mqsrpde here j=" << j << "here 4" << std::endl;
             model_j.set_fpirls_max_iter(fpirls_iter_); 
+            std::cout << "in mqsrpde here j=" << j << "here 5" << std::endl;
+
+
             // model_j.init_pde();
             // model_j.init_regularization();
             // model_j.init_sampling();    
             // model_j.init_nan();
             // model_j.init_model();
+
+            std::cout << "in mqsrpde here j=" << j << "here 6" << std::endl;
             model_j.init(); 
+            std::cout << "in mqsrpde here j=" << j << "here 7" << std::endl;
             model_j.solve();
+            std::cout << "in mqsrpde here j=" << j << "here 8" << std::endl;
 
             f_curr_.block(j*n_basis(), 0, n_basis(), 1) = model_j.f();
             fn_curr_.block(j*n_obs(), 0, n_obs(), 1) = Psi()*model_j.f();
