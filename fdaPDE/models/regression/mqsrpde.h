@@ -101,7 +101,7 @@ template <typename RegularizationType_>
         DVector<double> w_{};
         DiagMatrix<double> W_bar_{};
         SpMatrix<double> W_multiple_{}; 
-        SpMatrix<double> X_multiple_{};   // M from dense to sparse 
+        DMatrix<double> X_multiple_{};   // M from dense to sparse 
         DMatrix<double> XtWX_multiple_{};   
         Eigen::PartialPivLU<DMatrix<double>> invXtWX_multiple_{};   
         DMatrix<double> Q_multiple_{}; 
@@ -156,7 +156,7 @@ template <typename RegularizationType_>
         // const DiagMatrix<double>& Wbar_mult() const { return W_bar_debug; };             // debug 
         // const DMatrix<double>& Q_mult() const { return Q_multiple_; };                   // debug
         // const DMatrix<double>& H_mult_debug() const { return H_multiple_debug; };        // debug 
-        // const DMatrix<double>& X_mult() const { return X_multiple_; };                   // debug 
+        const DMatrix<double>& X_mult() const { return X_multiple_; };                   // debug 
         // const SpMatrix<double>&  Dscriptj() const { return Dscriptj_debug; };            // debug 
         // const DMatrix<double>& XtWX_multiple() const { return XtWX_multiple_debug; };    // debug
 
@@ -179,41 +179,41 @@ template <typename RegularizationType_>
         void assemble_matrices(){
 
 
-            std::cout << "in assemble_matrices here 0" << std::endl;
+            // std::cout << "in assemble_matrices here 0" << std::endl;
 
             // room for solution 
             f_curr_.resize(h_*n_basis());
-            fn_curr_.resize(h_*n_obs());
+            fn_curr_.resize(h_*n_locs());
             g_curr_.resize(h_*n_basis());
             f_init_.resize(h_*n_basis());
-            fn_init_.resize(h_*n_obs());
+            fn_init_.resize(h_*n_locs());
             g_init_.resize(h_*n_basis());
 
-            std::cout << "in assemble_matrices here 1" << std::endl;
+            //  std::cout << "in assemble_matrices here 1" << std::endl;
 
             if(has_covariates()){
                 beta_curr_.resize(h_*q());
                 beta_init_.resize(h_*q());
             }
 
-            std::cout << "in assemble_matrices here 2" << std::endl;
+            //  std::cout << "in assemble_matrices here 2" << std::endl;
 
             // set identity matrices 
             Ih_.resize(h_, h_); 
             Ih_.setIdentity();
-            std::cout << "in assemble_matrices here 3" << std::endl;
+            // std::cout << "in assemble_matrices here 3" << std::endl;
 
-            In_.resize(n_obs(), n_obs()); 
+            In_.resize(n_locs(), n_locs()); 
             In_.setIdentity();
-            std::cout << "in assemble_matrices here 4" << std::endl;
+            // std::cout << "in assemble_matrices here 4" << std::endl;
 
             Iq_.resize(q(), q()); 
             Iq_.setIdentity();
-            std::cout << "in assemble_matrices here 5" << std::endl;
+            // std::cout << "in assemble_matrices here 5" << std::endl;
 
-            Ihn_.resize(h_*n_obs(), h_*n_obs()); 
+            Ihn_.resize(h_*n_locs(), h_*n_locs()); 
             Ihn_.setIdentity();
-            std::cout << "in assemble_matrices here 6" << std::endl;
+            // std::cout << "in assemble_matrices here 6" << std::endl;
 
             // assemble FEM, mass and stiffness matrices
             Psi_multiple_ = Kronecker(Ih_, Psi()); 
@@ -221,28 +221,28 @@ template <typename RegularizationType_>
             R1_multiple_ = Kronecker(SpMatrix<double>(DiagMatrix<double>(lambdas_D)), R1());
 
 
-            std::cout << "in assemble_matrices here 7" << std::endl;
+            //  std::cout << "in assemble_matrices here 7" << std::endl;
 
             // parametric case 
             if(has_covariates()){ 
 
-                std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
+                // std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
                 X_multiple_ = Kronecker(DMatrix<double>(Ih_), X()); 
-                std::cout << "in assemble_matrices here 8" << std::endl;
-                std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
+                // std::cout << "in assemble_matrices here 8" << std::endl;
+                // std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
 
                 XtWX_multiple_.resize(h_*q(), h_*q()); 
-                H_multiple_.resize(n_obs()*h_, n_obs()*h_); 
+                H_multiple_.resize(n_locs()*h_, n_locs()*h_); 
                 //std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
                 U_multiple_.resize(2*h_*n_basis(), h_*q());
                 V_multiple_.resize(h_*q(), 2*h_*n_basis());
             }
 
             // assemble other vectors and matrices 
-            l_hn_.resize(h_*n_obs()); 
-            l_hn_ = DVector<double>::Zero(h_*n_obs());
-            l_hn_.block(0,0, n_obs(), 1) = -DVector<double>::Ones(n_obs());
-            l_hn_.block((h_-1)*n_obs(),0, n_obs(), 1) = DVector<double>::Ones(n_obs());
+            l_hn_.resize(h_*n_locs()); 
+            l_hn_ = DVector<double>::Zero(h_*n_locs());
+            l_hn_.block(0,0, n_locs(), 1) = -DVector<double>::Ones(n_locs());
+            l_hn_.block((h_-1)*n_locs(),0, n_locs(), 1) = DVector<double>::Ones(n_locs());
 
             SpMatrix<double> E_{};
             E_.resize(h_-1, h_); 
@@ -308,9 +308,9 @@ template <typename RegularizationType_>
     void MQSRPDE<RegularizationType>::init_model() {
 
         // Assemble matrices
-        std::cout << "in mqsrpde here 0" << std::endl;
+        // std::cout << "in mqsrpde here 0" << std::endl;
         assemble_matrices();  
-        std::cout << "in mqsrpde here 1" << std::endl;
+        // std::cout << "in mqsrpde here 1" << std::endl;
 
         double J_init = 0.;  // degub
 
@@ -322,16 +322,17 @@ template <typename RegularizationType_>
             QSRPDE<SpaceOnly> model_j(pde(), s, alphas_[j]);
 
             // solver initialization
-            std::cout << "in mqsrpde here j=" << j << "here 1" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 1" << std::endl;
             model_j.data() = data();
-            std::cout << "in mqsrpde here j=" << j << "here 2" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 2" << std::endl;
             model_j.set_lambda_D(lambdas_D[j]); 
-            std::cout << "in mqsrpde here j=" << j << "here 3" << std::endl;
+            // std::cout << "lambda_D in init_model = " << lambdas_D[j] << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 3" << std::endl;
             //std::cout << "dim this->locs() in init_model = " << this->locs().rows() << std::endl; 
             model_j.set_spatial_locations(this->locs());
-            std::cout << "in mqsrpde here j=" << j << "here 4" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 4" << std::endl;
             model_j.set_fpirls_max_iter(fpirls_iter_); 
-            std::cout << "in mqsrpde here j=" << j << "here 5" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 5" << std::endl;
 
 
             // model_j.init_pde();
@@ -340,20 +341,28 @@ template <typename RegularizationType_>
             // model_j.init_nan();
             // model_j.init_model();
 
-            std::cout << "in mqsrpde here j=" << j << "here 6" << std::endl;
+            //  std::cout << "in mqsrpde here j=" << j << "here 6" << std::endl;
             model_j.init(); 
-            std::cout << "in mqsrpde here j=" << j << "here 7" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 7" << std::endl;
             model_j.solve();
-            std::cout << "in mqsrpde here j=" << j << "here 8" << std::endl;
+            // std::cout << "in mqsrpde here j=" << j << "here 8" << std::endl;
+
+            // std::cout << "n_locs() in init_model = " << n_locs() << std::endl;
+            // std::cout << "n_locs() in init_model = " << n_locs() << std::endl;
+            // std::cout << "n_basis() in init_model = " << n_basis() << std::endl;
+            // std::cout << "dim Psi() in init_model = " << Psi().rows() << ";" << Psi().cols() << std::endl;
+            // std::cout << "dim X() in init_model = " << X().rows() << ";" << X().cols() << std::endl;
 
             f_curr_.block(j*n_basis(), 0, n_basis(), 1) = model_j.f();
-            fn_curr_.block(j*n_obs(), 0, n_obs(), 1) = Psi()*model_j.f();
+            fn_curr_.block(j*n_locs(), 0, n_locs(), 1) = Psi()*model_j.f();
             g_curr_.block(j*n_basis(), 0, n_basis(), 1) = model_j.g();
             if(has_covariates()){
                 beta_curr_.block(j*q(), 0, q(), 1) = model_j.beta();
             }
 
             J_init += model_j.data_loss();   // degub 
+
+            // std::cout << "in mqsrpde here j=" << j << "here 9" << std::endl;
 
         } 
 
@@ -388,18 +397,18 @@ template <typename RegularizationType_>
 
                 // Tentativo per semi-parametric case 
                 // for(std::size_t j=ind_median; j>1; j--){
-                //     auto fn_j = fn_curr_[(((j-1)*n_obs())+1):((j)*n_obs())];
-                //     auto fn_jm1 = fn_curr_[(((j-2)*n_obs())+1):((j-1)*n_obs())];
+                //     auto fn_j = fn_curr_[(((j-1)*n_locs())+1):((j)*n_locs())];
+                //     auto fn_jm1 = fn_curr_[(((j-2)*n_locs())+1):((j-1)*n_locs())];
                 //     auto beta_j = beta_curr_[(((j-1)*q())+1):((j)*q())];
                 //     auto beta_jm1 = beta_curr_[(((j-2)*q())+1):((j-1)*q())];
-                //     for(std::size_t i=0; i<n_obs(); i++){  //  loop in spatial points 
+                //     for(std::size_t i=0; i<n_locs(); i++){  //  loop in spatial points 
                 //         if(fitted(j)[i] < (fitted(j-1)[i] + eps_)){  //  if crossing (to be checked on mu!)
                 //             double mean_fn = (fn_jm1[i] + fn_j[i])/2.; 
                 //             fn_jm1[i] = mean_fn + eps_/4;
                 //             fn_j[i] = mean_fn - eps_/4;
                 //         }
                 //     }
-                //     for(std::size_t i=0; i<n_obs(); i++){  //  loop in spatial points 
+                //     for(std::size_t i=0; i<n_locs(); i++){  //  loop in spatial points 
                 //         if(fitted(j)[i] < (fitted(j-1)[i] + eps_)){  //  if crossing (to be checked on mu!)
                 //             double mean_beta = 0.; 
                 //             for(std::size_t idx = 0; idx < q(); ++idx){
@@ -412,8 +421,8 @@ template <typename RegularizationType_>
                 //             }
                 //         }
                 //     }
-                //     fn_curr_[(((j-1)*n_obs())+1):((j)*n_obs())] = fn_j;
-                //     fn_curr_[(((j-2)*n_obs())+1):((j-1)*n_obs())] = fn_jm1;
+                //     fn_curr_[(((j-1)*n_locs())+1):((j)*n_locs())] = fn_j;
+                //     fn_curr_[(((j-2)*n_locs())+1):((j-1)*n_locs())] = fn_jm1;
                 //     beta_curr_[(((j-1)*q())+1):((j)*q())] = beta_j;
                 //     beta_curr_[(((j-2)*q())+1):((j-1)*q())] = beta_jm1;
                 // }
@@ -423,10 +432,10 @@ template <typename RegularizationType_>
 
                 for(std::size_t j=ind_median; j>=1; --j){
                     DVector<double> quantile_jm1;
-                    quantile_jm1.resize(n_obs());  
+                    quantile_jm1.resize(n_locs());  
                     quantile_jm1 = fitted(j-1);
                     DVector<double> quantile_j; 
-                    quantile_j.resize(n_obs()); 
+                    quantile_j.resize(n_locs()); 
                     quantile_j = fitted(j);
 
                     DVector<double> quantile_jm1_nodes;
@@ -437,7 +446,7 @@ template <typename RegularizationType_>
                     quantile_j_nodes = f_curr_.block(j*n_basis(), 0, n_basis(), 1);
 
                     //  loop on spatial points 
-                    for(std::size_t i=0; i<n_obs(); i++){  
+                    for(std::size_t i=0; i<n_locs(); i++){  
                         if(quantile_j[i] < (quantile_jm1[i] + eps_)){  //  if crossing 
                             //idx_debug = i; 
                             double mean = (quantile_jm1[i] + quantile_j[i])/2;
@@ -455,8 +464,8 @@ template <typename RegularizationType_>
                         }
                     }
                       
-                    fn_curr_.block((j-1)*n_obs(),0, n_obs(),1) = quantile_jm1;
-                    fn_curr_.block(j*n_obs(),0, n_obs(),1) = quantile_j;
+                    fn_curr_.block((j-1)*n_locs(),0, n_locs(),1) = quantile_jm1;
+                    fn_curr_.block(j*n_locs(),0, n_locs(),1) = quantile_j;
                     f_curr_.block((j-1)*n_basis(),0, n_basis(),1) = quantile_jm1_nodes;
                     f_curr_.block(j*n_basis(),0, n_basis(),1) = quantile_j_nodes;
 
@@ -464,10 +473,10 @@ template <typename RegularizationType_>
 
                 for(std::size_t j = ind_median; j < h_-1; ++j){  
                     DVector<double> quantile_jp1;
-                    quantile_jp1.resize(n_obs());  
+                    quantile_jp1.resize(n_locs());  
                     quantile_jp1 = fitted(j+1);
                     DVector<double> quantile_j;
-                    quantile_j.resize(n_obs()); 
+                    quantile_j.resize(n_locs()); 
                     quantile_j = fitted(j);
 
                     DVector<double> quantile_jp1_nodes;
@@ -480,7 +489,7 @@ template <typename RegularizationType_>
                     //std::size_t idx_debug = 0; 
 
                      //  loop on spatial points 
-                    for(std::size_t i=0; i<n_obs(); i++){ 
+                    for(std::size_t i=0; i<n_locs(); i++){ 
                         if(quantile_jp1[i] < (quantile_j[i] + eps_)){  //  if crossing 
                             double mean = (quantile_jp1[i] + quantile_j[i])/2;                         
                             quantile_j[i] = mean - eps_;
@@ -497,8 +506,8 @@ template <typename RegularizationType_>
                         }
                     }
                       
-                    fn_curr_.block((j+1)*n_obs(),0, n_obs(),1) = quantile_jp1; 
-                    fn_curr_.block(j*n_obs(),0, n_obs(),1) = quantile_j; 
+                    fn_curr_.block((j+1)*n_locs(),0, n_locs(),1) = quantile_jp1; 
+                    fn_curr_.block(j*n_locs(),0, n_locs(),1) = quantile_j; 
                     f_curr_.block((j+1)*n_basis(),0, n_basis(),1) = quantile_jp1_nodes; 
                     f_curr_.block(j*n_basis(),0, n_basis(),1) = quantile_j_nodes; 
 
@@ -537,20 +546,20 @@ template <typename RegularizationType_>
     template <typename RegularizationType>
         void MQSRPDE<RegularizationType>::solve() {
 
-        // std::cout << "n_obs() in solve =" << n_obs() << std::endl; 
+        // std::cout << "n_locs() in solve =" << n_locs() << std::endl; 
         // std::cout << "n_locs() in solve =" << n_locs() << std::endl; 
  
         // store room for W, Delta, z, t
-        w_.resize(h_*n_obs()); 
-        W_bar_.resize(h_*n_obs());    
+        w_.resize(h_*n_locs()); 
+        W_bar_.resize(h_*n_locs());    
 
         DiagMatrix<double> Delta_; 
-        Delta_.resize((h_-1)*n_obs()); 
+        Delta_.resize((h_-1)*n_locs()); 
 
-        z_.resize(h_*n_obs());
+        z_.resize(h_*n_locs());
 
         DVector<double> t{};    
-        t.resize(h_*n_obs()); 
+        t.resize(h_*n_locs()); 
 
         // initialize the crossing value 
         double crossing_penalty_init = crossing_penalty(); 
@@ -576,7 +585,7 @@ template <typename RegularizationType_>
                 // std::cout << "--------------------------  k_ = " << k_ << std::endl; 
 
                 // assemble W, Delta, z 
-                DVector<double> delta_((h_-1)*n_obs()); 
+                DVector<double> delta_((h_-1)*n_locs()); 
 
                 for(int j = 0; j < h_; ++j){
 
@@ -590,7 +599,7 @@ template <typename RegularizationType_>
                     abs_res_j = (y() - fitted(j)).cwiseAbs();
 
                     if(j < h_-1) {
-                        delta_j = (2*(eps_*DVector<double>::Ones(n_obs()) - D_script_.block(j*n_obs(), 0, n_obs(), h_*n_obs())*fitted())).cwiseAbs().cwiseInverse(); 
+                        delta_j = (2*(eps_*DVector<double>::Ones(n_locs()) - D_script_.block(j*n_locs(), 0, n_locs(), h_*n_locs())*fitted())).cwiseAbs().cwiseInverse(); 
                         //std::cout << "L inf norm abs delta j = " << (delta_j).cwiseAbs().maxCoeff() << std::endl;
                     }
                              
@@ -601,14 +610,14 @@ template <typename RegularizationType_>
                     abs_res_adj(abs_res_j);
 
                     // compute weights 
-                    w_.block(j*n_obs(), 0, n_obs(), 1) = 2*n_obs()*abs_res_j;
+                    w_.block(j*n_locs(), 0, n_locs(), 1) = 2*n_locs()*abs_res_j;
   
                     // store the results in the global matrices 
                     if(j < h_-1) 
-                        delta_.block(j*n_obs(), 0, n_obs(), 1) = delta_j; 
+                        delta_.block(j*n_locs(), 0, n_locs(), 1) = delta_j; 
 
 
-                    z_.block(j*n_obs(), 0, n_obs(), 1) = z_j;  
+                    z_.block(j*n_locs(), 0, n_locs(), 1) = z_j;  
  
                 }
 
@@ -620,7 +629,7 @@ template <typename RegularizationType_>
 
 
                 // assemble t 
-                t = D_script_.transpose()*Delta_*eps_*DVector<double>::Ones((h_-1)*n_obs()) + 0.5*l_hn_; 
+                t = D_script_.transpose()*Delta_*eps_*DVector<double>::Ones((h_-1)*n_locs()) + 0.5*l_hn_; 
 
 
                 // assemble nonparameteric system matrix (RMK: mass and stiffness matrices already contain lambda)
@@ -762,7 +771,7 @@ template <typename RegularizationType_>
     template <typename RegularizationType>
         DVector<double> MQSRPDE<RegularizationType>::fitted(unsigned int j) const{
         // index j \in {0, ..., h-1}
-        return fitted().block(j*n_obs(), 0, n_obs(), 1); 
+        return fitted().block(j*n_locs(), 0, n_locs(), 1); 
     }
 
     template <typename RegularizationType>
@@ -777,7 +786,7 @@ template <typename RegularizationType_>
         double loss = 0.; 
         for(auto j = 0; j < h_; ++j)
             loss += (rho_alpha(alphas_[j], y() - fitted(j))).sum(); 
-        return loss/n_obs();
+        return loss/n_locs();
 
     }
 
@@ -787,7 +796,7 @@ template <typename RegularizationType_>
         // compute value of the unpenalized unconstrained functional J: 
         double pen = 0.; 
         for(int j = 0; j < h_-1; ++j){
-            pen += (eps_*DVector<double>::Ones(n_obs()) - (fitted(j+1) - fitted(j))).cwiseMax(0.).sum(); 
+            pen += (eps_*DVector<double>::Ones(n_locs()) - (fitted(j+1) - fitted(j))).cwiseMax(0.).sum(); 
         }   
         return pen; 
 
@@ -799,7 +808,7 @@ template <typename RegularizationType_>
         // compute value of the unpenalized unconstrained functional J: 
         double pen = 0.; 
         for(int j = 0; j < h_-1; ++j){
-            pen += (eps_*DVector<double>::Ones(n_obs()) - (fn_curr_.block((j+1)*n_obs(), 0, n_obs(), 1) - fn_curr_.block(j*n_obs(), 0, n_obs(), 1))).cwiseMax(0.).sum(); 
+            pen += (eps_*DVector<double>::Ones(n_locs()) - (fn_curr_.block((j+1)*n_locs(), 0, n_locs(), 1) - fn_curr_.block(j*n_locs(), 0, n_locs(), 1))).cwiseMax(0.).sum(); 
         }
         
         return pen; 
@@ -811,7 +820,7 @@ template <typename RegularizationType_>
         // compute value of the unpenalized unconstrained functional J: 
         double pen = 0.; 
         for(int j = 0; j < h_-1; ++j){
-            pen += (eps_*DVector<double>::Ones(n_obs()) - (X()*(beta_curr_.block((j+1)*q(), 0, q(), 1) - beta_curr_.block(j*q(), 0, q(), 1)))).cwiseMax(0.).sum(); 
+            pen += (eps_*DVector<double>::Ones(n_locs()) - (X()*(beta_curr_.block((j+1)*q(), 0, q(), 1) - beta_curr_.block(j*q(), 0, q(), 1)))).cwiseMax(0.).sum(); 
 
         }
     
@@ -831,7 +840,7 @@ template <typename RegularizationType_>
     template <typename RegularizationType>
         const DMatrix<double>& MQSRPDE<RegularizationType>::Q_multiple() {
         // compute Q = W(I - H) = W ( I - X*(X^T*W*X)^{-1}*X^T*W ) 
-        Q_multiple_ = W_multiple_*(DMatrix<double>::Identity(n_obs()*h_, n_obs()*h_) - H_multiple());
+        Q_multiple_ = W_multiple_*(DMatrix<double>::Identity(n_locs()*h_, n_locs()*h_) - H_multiple());
 
         return Q_multiple_;
     }
