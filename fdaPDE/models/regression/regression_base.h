@@ -172,7 +172,7 @@ class RegressionBase :
 
         // compute q x q dense matrix X^\top*W*X and its factorization
         if (has_weights() && df_.is_dirty(WEIGHTS_BLK)) {
-            
+
             W_ = (1.0/n_obs())*df_.template get<double>(WEIGHTS_BLK).col(0).asDiagonal(); // M aggiunta costante a causa della rinormalizzazione della loss; 
             // ATT: il fattore divide per i soli dati osservati, ma la dimensione è Base::n_locs() ! 
             model().runtime().set(runtime_status::require_W_update);

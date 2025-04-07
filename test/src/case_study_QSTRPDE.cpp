@@ -1269,7 +1269,7 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
             // set test mask 
             model.set_mask(partition_mask.second);   // discard test set from training phase
             model.init();
-            //model.solve();
+            model.solve();
 
             // auto not_missing = ~model_global.nan_mask();   // ATT: le osservazioni missing vanno lette dal modello globale, ma l'ordinamento e' diverso perche' c'e' stato lo shuffle!!
             // quindi vanno lette anche queste da R !

@@ -71,24 +71,33 @@ template <typename Model_> class FPIRLS {
     // executes the FPIRLS algorithm
     void compute() {
         // update solver
+        std::cout << "calling fpirls_init 1" << std::endl;
 	m_->fpirls_init();
+        std::cout << "calling fpirls_init 2" << std::endl;
         // objective functional value at consecutive iterations
         double J_old = tolerance_ + 1, J_new = 0;
 	k_ = 0;
         while (k_ < max_iter_ && std::abs(J_new - J_old) > tolerance_) {
+            
             m_->fpirls_compute_step();   // model specific computation of py_ and pW_
             // solve weighted least square problem
             // \argmin_{\beta, f} [ \norm(W^{1/2}(y - X\beta - f_n))^2 + \lambda \int_D (Lf - u)^2 ]
             solver_.data().template insert<double>(OBSERVATIONS_BLK, m_->py());
             solver_.data().template insert<double>(WEIGHTS_BLK, m_->pW());  
 	    // update solver and solve
+        std::cout << "calling fpirls_init pre init :)" << std::endl;
 	    solver_.init();
+        std::cout << "calling fpirls_init post :)" << std::endl;
             solver_.solve();
             m_->fpirls_update_step(solver_.fitted(), solver_.beta());   // model specific update step
             // update objective functional J = data_loss + f^\top * P_{\lambda}(f) * f 
             k_++; J_old = J_new;
 	    J_new = m_->data_loss() + m_->ftPf(m_->lambda(), solver_.f(), solver_.g());
+
+        std::cout << "solver_.n_obs() = " << solver_.n_obs() << std::endl;
         }
+
+
         return;
     }
     // sets an externally defined solver
