@@ -1125,7 +1125,7 @@ TEST(case_study_mqsrpde_run_CVerror, NO2_restricted) {
 
                 // Save CV error vector
                 const static Eigen::IOFormat CSVFormatCV(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                std::ofstream fileCV_Error(solutions_path + "/fp_" + fpirls_iter_strategy + +  "/CV_Error_alpha_" + std::to_string(alpha_int) + ".csv");
+                std::ofstream fileCV_Error(solutions_path + "/fp_" + fpirls_iter_strategy +  "/CV_Error_alpha_" + std::to_string(alpha_int) + ".csv");
                 if(fileCV_Error.is_open()){
                     fileCV_Error << CV_Error.format(CSVFormatCV);
                     fileCV_Error.close();

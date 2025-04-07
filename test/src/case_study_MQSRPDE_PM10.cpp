@@ -805,8 +805,8 @@ using fdapde::testing::read_csv;
 
 //     std::size_t seed = 438172;
 //     unsigned int MC_run = 100; 
-//     const std::string model_type = "param";  // "nonparam" "param"
-//     const std::string  cascading_model_type = "parametric";  // "parametric" "nonparametric" 
+//     const std::string model_type = "nonparam";  // "nonparam" "param"
+//     const std::string  cascading_model_type = "nonparametric";  // "parametric" "nonparametric" 
 //     if(cascading_model_type == "parametric" && pde_type != ""){
 //         pde_type = pde_type + "_par"; 
 //     }
@@ -842,7 +842,7 @@ using fdapde::testing::read_csv;
 //     const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto" "canotto_fine"
 //     const std::string mesh_type_param_casc = mesh_type; 
 
-//     std::string est_type = "mean";    // mean quantile
+//     std::string est_type = "quantile";    // mean quantile
 //     std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
 //                                   0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
 //                                   0.75, 0.80, 0.85, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99
@@ -1124,7 +1124,9 @@ using fdapde::testing::read_csv;
 // run 
 TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
-    const std::string agg_data_type = "_mean_months"; 
+    const bool cluster = false; 
+
+    const std::string agg_data_type = "_mean_months";  //  "_mean_months" "_daily" "_daily2"
 
     std::string pde_type = "";  // "" "tr" "tr2"
     const std::string u_string = ""; 
@@ -1138,7 +1140,7 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
     std::string est_type = "quantile";    // mean quantile
     const bool force_lambdas = true; 
 
-    std::string forcing_strategy = "2"; 
+    std::string forcing_strategy = "3"; 
     std::string eps_string; 
     if(force_lambdas){
         eps_string = "lambdas_force_" + forcing_strategy; 
@@ -1172,6 +1174,17 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
         }
     }
 
+    if(forcing_strategy == "3"){
+        for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
+            lambdas_to_force(idx) = std::pow(10,-6.0); 
+        }
+        for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
+            lambdas_to_force(idx) = std::pow(10,-7.0);
+        }
+        for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
+            lambdas_to_force(idx) = std::pow(10,-6.5);
+        }
+    }
 
     bool single_est = true;
     bool mult_est = true;
@@ -1186,13 +1199,13 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
     double gamma0 = 1.;   // initial crossing penalty parameter 
     std::string gamma0_str = "1"; 
 
-    const std::string model_type = "nonparam";  // "nonparam" "param"
-    const std::string  cascading_model_type = "nonparametric";    // "nonparametric" "parametric"
+    const std::string model_type = "param";  // "nonparam" "param"
+    const std::string  cascading_model_type = "parametric";    // "nonparametric" "parametric"
     if(cascading_model_type == "parametric" && pde_type != ""){
         pde_type = pde_type + "_par"; 
     }
      
-    const std::string cov_strategy = "7"; 
+    const std::string cov_strategy = "10"; 
     const std::string covariate_type = "cov_" + cov_strategy; 
     std::string covariate_type_for_data; 
     if(cov_strategy == "1" || cov_strategy == "2"){
@@ -1219,6 +1232,9 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
     if(cov_strategy == "9"){
         covariate_type_for_data = "log.elev.original"; 
     }
+    if(cov_strategy == "10"){
+        covariate_type_for_data = "log.dens_sqrt.elev.original"; 
+    }
 
     const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto_fine"
     const std::string mesh_type_param_casc = mesh_type;
@@ -1226,34 +1242,48 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
     const unsigned int max_it_convergence_loop = 20;       // numero massimo iterazioni MM 
 
     // path 
-    std::string path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/case_studies/grins_PM10/obs_rip"; 
-    std::string path_data = path + "/data" + agg_data_type;  
+    std::string path_data; 
+    std::string path; 
+    if(!cluster){
+        path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/case_studies/grins_PM10/obs_rip"; 
+        path_data = path + "/data" + agg_data_type;  
+    } else{                                   
+        path = "../data/models/mqsrpde_pm10";
+        path_data = path; 
+    }
+    
     std::string solutions_path; 
 
-    if(est_type == "mean"){
-        if(model_type == "nonparam"){
-            solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type;
-        } else{
-            solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type;
+    if(!cluster){
+
+        if(est_type == "mean"){
+            if(model_type == "nonparam"){
+                solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type;
+            } else{
+                solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type;
+            }
+    
+            if(pde_type != ""){
+                solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+            }
+    
         }
-
-        if(pde_type != ""){
-            solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+    
+        if(est_type == "quantile"){
+            if(model_type == "nonparam"){
+                solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + eps_string;
+            } else{
+                solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type + "/" + eps_string;
+            }
+    
+            if(pde_type != ""){
+                solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+            }
+    
         }
-
-    }
-
-    if(est_type == "quantile"){
-        if(model_type == "nonparam"){
-            solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + eps_string;
-        } else{
-            solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type + "/" + eps_string;
-        }
-
-        if(pde_type != ""){
-            solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
-        }
-
+    
+    } else{
+        solutions_path = path + "/results"; 
     }
 
     std::cout << "solution path: " << solutions_path << std::endl; ; 
@@ -1425,7 +1455,13 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
             std::cout << "-----------------------MULTIPLE running---------------" << std::endl;
 
-            std::string solutions_path_mult = solutions_path + "/g_" + gamma0_str; 
+            std::string solutions_path_mult; 
+            if(!cluster){
+                solutions_path_mult = solutions_path + "/g_" + gamma0_str;
+            } else{
+                solutions_path_mult = solutions_path;
+            }
+            
             
             MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
             model.set_spatial_locations(space_locs);

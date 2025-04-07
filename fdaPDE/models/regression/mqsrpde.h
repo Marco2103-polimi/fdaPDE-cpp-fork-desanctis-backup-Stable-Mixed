@@ -101,8 +101,8 @@ template <typename RegularizationType_>
         DVector<double> w_{};
         DiagMatrix<double> W_bar_{};
         SpMatrix<double> W_multiple_{}; 
-        DMatrix<double> X_multiple_{};   // M from dense to sparse 
-        DMatrix<double> XtWX_multiple_{};   
+        DMatrix<double> X_multiple_{};    // M from dense to sparse 
+        DMatrix<double> XtWX_multiple_{};  // dense, but small (qxq)
         Eigen::PartialPivLU<DMatrix<double>> invXtWX_multiple_{};   
         DMatrix<double> Q_multiple_{}; 
         DMatrix<double> H_multiple_{}; 
@@ -156,7 +156,7 @@ template <typename RegularizationType_>
         // const DiagMatrix<double>& Wbar_mult() const { return W_bar_debug; };             // debug 
         // const DMatrix<double>& Q_mult() const { return Q_multiple_; };                   // debug
         // const DMatrix<double>& H_mult_debug() const { return H_multiple_debug; };        // debug 
-        const DMatrix<double>& X_mult() const { return X_multiple_; };                   // debug 
+        const DMatrix<double>& X_mult() const { return X_multiple_; };                      // debug 
         // const SpMatrix<double>&  Dscriptj() const { return Dscriptj_debug; };            // debug 
         // const DMatrix<double>& XtWX_multiple() const { return XtWX_multiple_debug; };    // debug
 
@@ -189,7 +189,7 @@ template <typename RegularizationType_>
             fn_init_.resize(h_*n_locs());
             g_init_.resize(h_*n_basis());
 
-            //  std::cout << "in assemble_matrices here 1" << std::endl;
+            std::cout << "in assemble_matrices here 1" << std::endl;
 
             if(has_covariates()){
                 beta_curr_.resize(h_*q());
@@ -221,19 +221,21 @@ template <typename RegularizationType_>
             R1_multiple_ = Kronecker(SpMatrix<double>(DiagMatrix<double>(lambdas_D)), R1());
 
 
-            //  std::cout << "in assemble_matrices here 7" << std::endl;
+            std::cout << "in assemble_matrices here 7" << std::endl;
 
             // parametric case 
             if(has_covariates()){ 
 
-                // std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
+                std::cout << "dim X() in MQSRPDE = " << X().rows() << ";" << X().cols() << std::endl; 
                 X_multiple_ = Kronecker(DMatrix<double>(Ih_), X()); 
-                // std::cout << "in assemble_matrices here 8" << std::endl;
-                // std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
+                std::cout << "in assemble_matrices here 8" << std::endl;
+                std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
 
                 XtWX_multiple_.resize(h_*q(), h_*q()); 
+                std::cout << "before H" << std::endl; 
                 H_multiple_.resize(n_locs()*h_, n_locs()*h_); 
-                //std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
+                std::cout << "after H" << std::endl; 
+                std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
                 U_multiple_.resize(2*h_*n_basis(), h_*q());
                 V_multiple_.resize(h_*q(), 2*h_*n_basis());
             }
@@ -830,7 +832,6 @@ template <typename RegularizationType_>
     template <typename RegularizationType>
         const DMatrix<double>& MQSRPDE<RegularizationType>::H_multiple() {
 
-        
         // compute H = X*(X^T*W*X)^{-1}*X^T*W
         H_multiple_ = X_multiple_*(invXtWX_multiple_.solve(X_multiple_.transpose())*W_multiple_);  
 

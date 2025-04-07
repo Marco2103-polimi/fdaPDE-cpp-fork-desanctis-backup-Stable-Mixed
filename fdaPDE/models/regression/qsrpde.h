@@ -132,12 +132,14 @@ class QSRPDE : public RegressionBase<QSRPDE<RegularizationType_>, Regularization
               (2 * (abs_res.array() + tol_weights_)).inverse(), (2 * abs_res.array()).inverse());
         py_ = y() - (1 - 2. * alpha_) * abs_res;
 
-        for(std::size_t i=0; i<n_locs(); ++i){
-            if(Base::nan_mask()[i]){
-                py_(i)=0.; 
-                pW_(i)=0.; 
-            }
-        }
+        // REMOVED --> altrimenti si perde il missing pattern quando fa init in fpirls.h !! 
+        // Tanto non serve dato che Psi ha le righe missing a zero e fa tutto lei.
+        // for(std::size_t i=0; i<n_locs(); ++i){
+        //     if(Base::nan_mask()[i]){
+        //         py_(i)=0.; 
+        //         pW_(i)=0.; 
+        //     }
+        // }
 
     }
     // updates mean vector \mu after WLS solution
