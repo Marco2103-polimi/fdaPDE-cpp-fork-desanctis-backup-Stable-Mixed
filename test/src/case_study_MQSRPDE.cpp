@@ -113,7 +113,7 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //     }
 
 //     const std::string num_months  = "one_month"; 
-//     const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto" "canotto_fine"
+//     const std::string mesh_type = "convex_hull";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto" "canotto_fine"
 //     const std::string mesh_type_param_casc = mesh_type; 
 
 //     std::string est_type = "quantile";    // mean quantile
@@ -245,15 +245,15 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //     PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
 
 
-//     // // Save quadrature nodes 
-//     // DMatrix<double> quad_nodes = problem.quadrature_nodes();  
-//     // std::cout << "rows quad nodes = " << quad_nodes.rows() << std::endl; 
-//     // std::cout << "cols quad nodes = " << quad_nodes.cols() << std::endl; 
-//     // std::ofstream file_quad(path_data + "/" + mesh_type + "/quadrature_nodes.csv");
-//     // for(int i = 0; i < quad_nodes.rows(); ++i) {
-//     //     file_quad << quad_nodes(i, 0) << "," << quad_nodes(i, 1) << "\n";
-//     // }
-//     // file_quad.close();
+//     // Save quadrature nodes 
+//     DMatrix<double> quad_nodes = problem.quadrature_nodes();  
+//     std::cout << "rows quad nodes = " << quad_nodes.rows() << std::endl; 
+//     std::cout << "cols quad nodes = " << quad_nodes.cols() << std::endl; 
+//     std::ofstream file_quad(path_data + "/" + mesh_type + "/quadrature_nodes.csv");
+//     for(int i = 0; i < quad_nodes.rows(); ++i) {
+//         file_quad << quad_nodes(i, 0) << "," << quad_nodes(i, 1) << "\n";
+//     }
+//     file_quad.close();
 
 //     std::cout << "-----------------------------GCV STARTS------------------------" << std::endl; 
 
@@ -830,466 +830,466 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 
 
 
-// multiple quantile run x CV error
-TEST(case_study_mqsrpde_run_CVerror, NO2_restricted) {
+// // multiple quantile run x CV error
+// TEST(case_study_mqsrpde_run_CVerror, NO2_restricted) {
 
-    const std::string month = "gennaio";       // gennaio dicembre 
-    const std::string day_chosen = "11"; 
+//     const std::string month = "gennaio";       // gennaio dicembre 
+//     const std::string day_chosen = "11"; 
 
-    const std::string eps_string = "1e-1.5";   // "0" "1e+0" "1e+1"
+//     const std::string eps_string = "1e-1.5";   // "0" "1e+0" "1e+1"
 
-    std::string pde_type = "tr";  // "" "tr" "tr2"
-    const std::string u_string = "1e-1";   // "1e-1"
+//     std::string pde_type = "tr";  // "" "tr" "tr2"
+//     const std::string u_string = "1e-1";   // "1e-1"
 
-    std::string est_type = "quantile";    // mean quantile
-    const bool single_est = true;
-    const bool mult_est = false;
+//     std::string est_type = "quantile";    // mean quantile
+//     const bool single_est = true;
+//     const bool mult_est = false;
 
-    bool save_fpirls_iter = false; 
-    std::vector<unsigned int> num_fpirls_iter_per_alpha = {200, 200, 200, 200, 200, 
-                                                           200, 200, 200, 200, 200, 200, 200, 200, 
-                                                           200, 
-                                                           200, 200, 200, 200, 200, 200, 200, 200, 200, 
-                                                           200, 200, 200, 200}; 
+//     bool save_fpirls_iter = false; 
+//     std::vector<unsigned int> num_fpirls_iter_per_alpha = {200, 200, 200, 200, 200, 
+//                                                            200, 200, 200, 200, 200, 200, 200, 200, 
+//                                                            200, 
+//                                                            200, 200, 200, 200, 200, 200, 200, 200, 200, 
+//                                                            200, 200, 200, 200}; 
 
-   // std::vector<unsigned int> num_fpirls_iter_per_alpha = {10, 10}; 
+//    // std::vector<unsigned int> num_fpirls_iter_per_alpha = {10, 10}; 
 
-    const std::string fpirls_iter_strategy = "1"; 
+//     const std::string fpirls_iter_strategy = "1"; 
 
-    double gamma0 = 5.;   // initial crossing penalty parameter 
-    std::string gamma0_str = "5"; 
+//     double gamma0 = 5.;   // initial crossing penalty parameter 
+//     std::string gamma0_str = "5"; 
 
-    const std::string model_type = "param";  // "nonparam" "param"
-    const std::string  cascading_model_type = "parametric";  // ok parametric2 anche per tr3
-    if(model_type == "param"){
-        pde_type = pde_type + "_par"; 
-    }
+//     const std::string model_type = "param";  // "nonparam" "param"
+//     const std::string  cascading_model_type = "parametric";  // ok parametric2 anche per tr3
+//     if(model_type == "param"){
+//         pde_type = pde_type + "_par"; 
+//     }
     
     
-    const std::string cov_strategy = "7"; 
-    const std::string covariate_type = "cov_" + cov_strategy; 
-    std::string covariate_type_for_data; 
-    if(cov_strategy == "1" || cov_strategy == "2"){
-        covariate_type_for_data = "dens.new_log.elev.original"; 
-    }
-    if(cov_strategy == "3"){
-        covariate_type_for_data = "log.dens_log.elev.original"; 
-    }
-    if(cov_strategy == "4"){
-        covariate_type_for_data = "log.dens.ch_log.elev.original"; 
-    }
-    if(cov_strategy == "5"){
-        covariate_type_for_data = "N.dens.new_N.elev.original"; 
-    }
-    if(cov_strategy == "6"){
-        covariate_type_for_data = "log.dens_N.elev.original"; 
-    }
-    if(cov_strategy == "7"){
-        covariate_type_for_data = "sqrt.dens_log.elev.original"; 
-    }
-    if(cov_strategy == "8"){
-        covariate_type_for_data = "sqrt.dens_sqrt.elev.original"; 
-    }
+//     const std::string cov_strategy = "7"; 
+//     const std::string covariate_type = "cov_" + cov_strategy; 
+//     std::string covariate_type_for_data; 
+//     if(cov_strategy == "1" || cov_strategy == "2"){
+//         covariate_type_for_data = "dens.new_log.elev.original"; 
+//     }
+//     if(cov_strategy == "3"){
+//         covariate_type_for_data = "log.dens_log.elev.original"; 
+//     }
+//     if(cov_strategy == "4"){
+//         covariate_type_for_data = "log.dens.ch_log.elev.original"; 
+//     }
+//     if(cov_strategy == "5"){
+//         covariate_type_for_data = "N.dens.new_N.elev.original"; 
+//     }
+//     if(cov_strategy == "6"){
+//         covariate_type_for_data = "log.dens_N.elev.original"; 
+//     }
+//     if(cov_strategy == "7"){
+//         covariate_type_for_data = "sqrt.dens_log.elev.original"; 
+//     }
+//     if(cov_strategy == "8"){
+//         covariate_type_for_data = "sqrt.dens_sqrt.elev.original"; 
+//     }
 
 
-    const std::string num_months  = "one_month";    
+//     const std::string num_months  = "one_month";    
     
-    const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto_fine"
-    const std::string mesh_type_param_casc = mesh_type;
+//     const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto_fine"
+//     const std::string mesh_type_param_casc = mesh_type;
 
-    std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
-                                  0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
-                                  0.75, 0.80, 0.85, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99
-                                  };
+//     std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
+//                                   0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
+//                                   0.75, 0.80, 0.85, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99
+//                                   };
                                 
-    const unsigned int max_it_convergence_loop = 10;       // numero massimo iterazioni MM 
+//     const unsigned int max_it_convergence_loop = 10;       // numero massimo iterazioni MM 
 
-    // Marco 
-    std::string path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/Magistrale/Anno_II_Semestre_II/Thesis_shared/case_study/ARPA/Lombardia"; 
-    std::string path_data = path + "/data/MQSRPDE/NO2/" + month + "/day_" + day_chosen;  
-    std::string solutions_path; 
+//     // Marco 
+//     std::string path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/Magistrale/Anno_II_Semestre_II/Thesis_shared/case_study/ARPA/Lombardia"; 
+//     std::string path_data = path + "/data/MQSRPDE/NO2/" + month + "/day_" + day_chosen;  
+//     std::string solutions_path; 
 
-    if(est_type == "quantile"){
-        if(model_type == "nonparam"){
-            solutions_path = path + "/results/MQSRPDE/" + month + "/day_" + day_chosen + "/" + model_type + "/" + mesh_type + "/eps_" + eps_string;
-        } else{
-            solutions_path = path + "/results/MQSRPDE/" + month + "/day_" + day_chosen + "/" + model_type + "/" + mesh_type + "/" + covariate_type + "/eps_" + eps_string;
-        }
+//     if(est_type == "quantile"){
+//         if(model_type == "nonparam"){
+//             solutions_path = path + "/results/MQSRPDE/" + month + "/day_" + day_chosen + "/" + model_type + "/" + mesh_type + "/eps_" + eps_string;
+//         } else{
+//             solutions_path = path + "/results/MQSRPDE/" + month + "/day_" + day_chosen + "/" + model_type + "/" + mesh_type + "/" + covariate_type + "/eps_" + eps_string;
+//         }
 
-        solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
-    }
+//         solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+//     }
 
-    std::cout << "path: " << solutions_path << std::endl; 
-
-
-    // define spatial domain and regularizing PDE
-    MeshLoader<Triangulation<2, 2>> domain("mesh_lombardia_" + mesh_type);
-
-    // import data and locs from files
-    DMatrix<double> y; DMatrix<double> space_locs; DMatrix<double> X; 
+//     std::cout << "path: " << solutions_path << std::endl; 
 
 
-    // ATT: parameter cascading è SEMPRE quelli su modelli nonparametrici, anche quando ci sono covariate, 
-    //      tanto già c'è l'approssimazione che vale per la media e non per i quantili
+//     // define spatial domain and regularizing PDE
+//     MeshLoader<Triangulation<2, 2>> domain("mesh_lombardia_" + mesh_type);
+
+//     // import data and locs from files
+//     DMatrix<double> y; DMatrix<double> space_locs; DMatrix<double> X; 
+
+
+//     // ATT: parameter cascading è SEMPRE quelli su modelli nonparametrici, anche quando ci sono covariate, 
+//     //      tanto già c'è l'approssimazione che vale per la media e non per i quantili
     
-    DMatrix<double, Eigen::RowMajor> b_data; 
-    DMatrix<double> u; 
+//     DMatrix<double, Eigen::RowMajor> b_data; 
+//     DMatrix<double> u; 
 
-    // con vento 
-    if(pde_type == "")
-        std::cout << "ATT You want to run a model with only the Laplacian but you are using a PDE with transport"; 
+//     // con vento 
+//     if(pde_type == "")
+//         std::cout << "ATT You want to run a model with only the Laplacian but you are using a PDE with transport"; 
 
-    std::cout << path_data + "/" + mesh_type_param_casc + "/b_" + u_string + "_opt_" + cascading_model_type + "_" + covariate_type_for_data + ".csv"  << std::endl;    
-    b_data  = read_csv<double>(path_data + "/" + mesh_type_param_casc + "/b_" + u_string + "_opt_" + cascading_model_type + "_" + covariate_type_for_data + ".csv");
-    u  = read_csv<double>(path_data + "/" + mesh_type_param_casc + "/u_" + u_string + "_opt_" + cascading_model_type  + "_" + covariate_type_for_data + ".csv");    
-    std::cout << "b dimensions : " << b_data.rows() << " , " << b_data.cols() << std::endl ; 
-    DiscretizedVectorField<2, 2> b(b_data);
-    auto L = -laplacian<FEM>() + advection<FEM>(b);
+//     std::cout << path_data + "/" + mesh_type_param_casc + "/b_" + u_string + "_opt_" + cascading_model_type + "_" + covariate_type_for_data + ".csv"  << std::endl;    
+//     b_data  = read_csv<double>(path_data + "/" + mesh_type_param_casc + "/b_" + u_string + "_opt_" + cascading_model_type + "_" + covariate_type_for_data + ".csv");
+//     u  = read_csv<double>(path_data + "/" + mesh_type_param_casc + "/u_" + u_string + "_opt_" + cascading_model_type  + "_" + covariate_type_for_data + ".csv");    
+//     std::cout << "b dimensions : " << b_data.rows() << " , " << b_data.cols() << std::endl ; 
+//     DiscretizedVectorField<2, 2> b(b_data);
+//     auto L = -laplacian<FEM>() + advection<FEM>(b);
     
-    // // senza vento 
-    // u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
-    // auto L = -laplacian<FEM>();
+//     // // senza vento 
+//     // u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
+//     // auto L = -laplacian<FEM>();
     
-    std::cout << "u dimensions : " << u.rows() << " , " << u.cols() << std::endl;
+//     std::cout << "u dimensions : " << u.rows() << " , " << u.cols() << std::endl;
 
 
-    PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+//     PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
  
-    std::string solutions_path_mult = solutions_path + "/fp_" + fpirls_iter_strategy + "/g_" + gamma0_str; 
+//     std::string solutions_path_mult = solutions_path + "/fp_" + fpirls_iter_strategy + "/g_" + gamma0_str; 
 
-    // read total data 
-    y = read_csv<double>(path_data + "/y_rescale" + ".csv"); 
-    space_locs = read_csv<double>(path_data + "/locs" + ".csv");
-    if(model_type == "param"){
-        X = read_csv<double>(path_data + "/X_" + covariate_type_for_data + ".csv");
-    }
+//     // read total data 
+//     y = read_csv<double>(path_data + "/y_rescale" + ".csv"); 
+//     space_locs = read_csv<double>(path_data + "/locs" + ".csv");
+//     if(model_type == "param"){
+//         X = read_csv<double>(path_data + "/X_" + covariate_type_for_data + ".csv");
+//     }
 
-    // read optimal lambdas
-    DMatrix<double> lambdas;
-    DVector<double> lambdas_temp; 
-    lambdas_temp.resize(alphas.size());
-    for(std::size_t idx = 0; idx < alphas.size(); ++idx){
-        unsigned int alpha_int = alphas[idx]*100;  
-        std::ifstream fileLambdas(solutions_path + "/fp_" + fpirls_iter_strategy + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
-        if(fileLambdas.is_open()){
-            fileLambdas >> lambdas_temp(idx); 
-            fileLambdas.close();
-        }
-    }
-    lambdas = lambdas_temp;  
+//     // read optimal lambdas
+//     DMatrix<double> lambdas;
+//     DVector<double> lambdas_temp; 
+//     lambdas_temp.resize(alphas.size());
+//     for(std::size_t idx = 0; idx < alphas.size(); ++idx){
+//         unsigned int alpha_int = alphas[idx]*100;  
+//         std::ifstream fileLambdas(solutions_path + "/fp_" + fpirls_iter_strategy + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//         if(fileLambdas.is_open()){
+//             fileLambdas >> lambdas_temp(idx); 
+//             fileLambdas.close();
+//         }
+//     }
+//     lambdas = lambdas_temp;  
 
-    BlockFrame<double, int> df;
-    df.insert(OBSERVATIONS_BLK, y);
-    if(model_type == "param")
-        df.insert(DESIGN_MATRIX_BLK, X);
+//     BlockFrame<double, int> df;
+//     df.insert(OBSERVATIONS_BLK, y);
+//     if(model_type == "param")
+//         df.insert(DESIGN_MATRIX_BLK, X);
     
 
-    unsigned int n_total = y.rows();
-    const unsigned int fold_size = 5; 
-    const unsigned int n_fold = n_total / fold_size; // integer division
-    std::cout << "n_fold" << n_fold << std::endl;
+//     unsigned int n_total = y.rows();
+//     const unsigned int fold_size = 5; 
+//     const unsigned int n_fold = n_total / fold_size; // integer division
+//     std::cout << "n_fold" << n_fold << std::endl;
 
-    DMatrix<double> CV_Error; 
-    CV_Error.resize(n_fold, 1);
+//     DMatrix<double> CV_Error; 
+//     CV_Error.resize(n_fold, 1);
 
-    if(single_est){
+//     if(single_est){
 
-        unsigned int idx = 0;
+//         unsigned int idx = 0;
 
-        for(double alpha : alphas){
+//         for(double alpha : alphas){
 
-            unsigned int alpha_int = alphas[idx]*100;  
+//             unsigned int alpha_int = alphas[idx]*100;  
 
-            std::cout << "----------------------alpha=" << alpha_int << "%" << std::endl; 
+//             std::cout << "----------------------alpha=" << alpha_int << "%" << std::endl; 
 
-            for(int fold = 0; fold < n_fold; ++fold){ 
+//             for(int fold = 0; fold < n_fold; ++fold){ 
 
-                std::cout << "####### fold: " << fold << "######" << std::endl;
+//                 std::cout << "####### fold: " << fold << "######" << std::endl;
 
-                // refresh model definition     
-                QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
+//                 // refresh model definition     
+//                 QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
 
-                double lambda; 
-                std::ifstream fileLambda(solutions_path + "/fp_" + fpirls_iter_strategy + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
-                if(fileLambda.is_open()){
-                    fileLambda >> lambda; 
-                    fileLambda.close();
-                }
+//                 double lambda; 
+//                 std::ifstream fileLambda(solutions_path + "/fp_" + fpirls_iter_strategy + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//                 if(fileLambda.is_open()){
+//                     fileLambda >> lambda; 
+//                     fileLambda.close();
+//                 }
 
-                std::cout << "lambda=" << lambda << std::endl; 
-                model.set_lambda_D(lambda);
+//                 std::cout << "lambda=" << lambda << std::endl; 
+//                 model.set_lambda_D(lambda);
 
-                model.set_spatial_locations(space_locs);
-                model.set_data(df);
+//                 model.set_spatial_locations(space_locs);
+//                 model.set_data(df);
 
-                // shuffle
-                DMatrix<double> space_locs_shuffle;
-                DMatrix<double> y_shuffle;
-                space_locs_shuffle.resize(model.n_spatial_locs(), 2);
-                y_shuffle.resize(model.n_spatial_locs(), 1);
+//                 // shuffle
+//                 DMatrix<double> space_locs_shuffle;
+//                 DMatrix<double> y_shuffle;
+//                 space_locs_shuffle.resize(model.n_spatial_locs(), 2);
+//                 y_shuffle.resize(model.n_spatial_locs(), 1);
 
-                // std::cout << "model.n_spatial_locs() = " << model.n_spatial_locs() << std::endl;
-                // std::cout << "model.n_temporal_locs() = " << model.n_temporal_locs() << std::endl;
-                // std::cout << "model.n_locs() = " << model.n_locs() << std::endl;
+//                 // std::cout << "model.n_spatial_locs() = " << model.n_spatial_locs() << std::endl;
+//                 // std::cout << "model.n_temporal_locs() = " << model.n_temporal_locs() << std::endl;
+//                 // std::cout << "model.n_locs() = " << model.n_locs() << std::endl;
 
-                // generate random permutation for space locs shuffle
-                auto rng_space_locs = std::default_random_engine(39592+fold);
-                std::vector<int> indexes_space_locs;
-                indexes_space_locs.resize(model.n_spatial_locs());
-                std::iota(indexes_space_locs.begin(), indexes_space_locs.end(), 0);
-                std::shuffle(std::begin(indexes_space_locs), std::end(indexes_space_locs), rng_space_locs);
+//                 // generate random permutation for space locs shuffle
+//                 auto rng_space_locs = std::default_random_engine(39592+fold);
+//                 std::vector<int> indexes_space_locs;
+//                 indexes_space_locs.resize(model.n_spatial_locs());
+//                 std::iota(indexes_space_locs.begin(), indexes_space_locs.end(), 0);
+//                 std::shuffle(std::begin(indexes_space_locs), std::end(indexes_space_locs), rng_space_locs);
 
-                for(int i = 0; i < model.n_spatial_locs(); i++) {
-                    space_locs_shuffle(i,0) = model.locs()(indexes_space_locs[i],0);
-                    space_locs_shuffle(i,1) = model.locs()(indexes_space_locs[i],1);
-                }
+//                 for(int i = 0; i < model.n_spatial_locs(); i++) {
+//                     space_locs_shuffle(i,0) = model.locs()(indexes_space_locs[i],0);
+//                     space_locs_shuffle(i,1) = model.locs()(indexes_space_locs[i],1);
+//                 }
 
 
-                // generate random permutation for y shuffle accordingly
-                for(int i=0; i<model.n_spatial_locs(); ++i){                    
-                    y_shuffle(i, 0) = model.y()(indexes_space_locs[i], 0);
-                }    
+//                 // generate random permutation for y shuffle accordingly
+//                 for(int i=0; i<model.n_spatial_locs(); ++i){                    
+//                     y_shuffle(i, 0) = model.y()(indexes_space_locs[i], 0);
+//                 }    
                 
-                // std::cout << "dim y_shuffle = " << y_shuffle.rows() << ";" << y_shuffle.cols() << std::endl;
-                // std::cout << "dim space_locs_shuffle = " << space_locs_shuffle.rows() << " , " << space_locs_shuffle.cols() << std::endl;
+//                 // std::cout << "dim y_shuffle = " << y_shuffle.rows() << ";" << y_shuffle.cols() << std::endl;
+//                 // std::cout << "dim space_locs_shuffle = " << space_locs_shuffle.rows() << " , " << space_locs_shuffle.cols() << std::endl;
 
-                DMatrix<double> X_shuffle; 
-                if(model_type == "param"){
-                    X_shuffle.resize(model.n_locs(), model.X().cols());
-                    for(int k=0; k<model.X().cols();++k){
-                        for(int i=0; i<model.n_spatial_locs(); ++i){                    
-                            X_shuffle(i, k) = model.X()(indexes_space_locs[i], k);
-                        }       
-                    }
-                }
+//                 DMatrix<double> X_shuffle; 
+//                 if(model_type == "param"){
+//                     X_shuffle.resize(model.n_locs(), model.X().cols());
+//                     for(int k=0; k<model.X().cols();++k){
+//                         for(int i=0; i<model.n_spatial_locs(); ++i){                    
+//                             X_shuffle(i, k) = model.X()(indexes_space_locs[i], k);
+//                         }       
+//                     }
+//                 }
 
-                BlockFrame<double, int> df_shuffle;
-                df_shuffle.insert(OBSERVATIONS_BLK, y_shuffle);
-                if(model_type == "param")
-                    df_shuffle.insert(DESIGN_MATRIX_BLK, X_shuffle);
+//                 BlockFrame<double, int> df_shuffle;
+//                 df_shuffle.insert(OBSERVATIONS_BLK, y_shuffle);
+//                 if(model_type == "param")
+//                     df_shuffle.insert(DESIGN_MATRIX_BLK, X_shuffle);
 
 
-                // train-test split
-                std::pair<BinaryVector<Dynamic>, BinaryVector<Dynamic>> partition_mask = my_split(y_shuffle, fold, n_fold);   // indexes partition 
+//                 // train-test split
+//                 std::pair<BinaryVector<Dynamic>, BinaryVector<Dynamic>> partition_mask = my_split(y_shuffle, fold, n_fold);   // indexes partition 
 
-                std::vector<int> selected_indices_train;
-                for (size_t i = 0; i < partition_mask.first.size(); ++i) {
-                    if (partition_mask.first[i] == 1) {
-                        selected_indices_train.push_back(i);
-                    }
-                }
-                std::vector<int> selected_indices_test;
-                for (size_t i = 0; i < partition_mask.second.size(); ++i) {
-                    if (partition_mask.second[i] == 1) {
-                        selected_indices_test.push_back(i);
-                    }
-                }
+//                 std::vector<int> selected_indices_train;
+//                 for (size_t i = 0; i < partition_mask.first.size(); ++i) {
+//                     if (partition_mask.first[i] == 1) {
+//                         selected_indices_train.push_back(i);
+//                     }
+//                 }
+//                 std::vector<int> selected_indices_test;
+//                 for (size_t i = 0; i < partition_mask.second.size(); ++i) {
+//                     if (partition_mask.second[i] == 1) {
+//                         selected_indices_test.push_back(i);
+//                     }
+//                 }
 
-                unsigned int n_train = selected_indices_train.size(); 
-                unsigned int n_test = selected_indices_test.size();
+//                 unsigned int n_train = selected_indices_train.size(); 
+//                 unsigned int n_test = selected_indices_test.size();
 
-                // refresh setters 
-                model.set_spatial_locations(space_locs_shuffle);
-                model.set_lambda_D(lambda);
-                model.set_data(df_shuffle);
+//                 // refresh setters 
+//                 model.set_spatial_locations(space_locs_shuffle);
+//                 model.set_lambda_D(lambda);
+//                 model.set_data(df_shuffle);
 
-                // set test mask 
-                model.set_mask(partition_mask.second);   // discard test set from training phase
-                model.init();
-                model.solve();
+//                 // set test mask 
+//                 model.set_mask(partition_mask.second);   // discard test set from training phase
+//                 model.init();
+//                 model.solve();
 
-                BinaryVector<fdapde::Dynamic> pinball_mask = partition_mask.second & ~model.nan_mask();
-                // // check size
-                // std::cout << "pinball_mask size: " << pinball_mask.size() << "=" << n_total << std::endl;
+//                 BinaryVector<fdapde::Dynamic> pinball_mask = partition_mask.second & ~model.nan_mask();
+//                 // // check size
+//                 // std::cout << "pinball_mask size: " << pinball_mask.size() << "=" << n_total << std::endl;
 
-                // pinball evaluation
-                double pinball = 0;
-                for (std::size_t i = 0, sz = pinball_mask.size(); i < sz; ++i) {
-                    if (pinball_mask[i]) {                  // not a missing value
+//                 // pinball evaluation
+//                 double pinball = 0;
+//                 for (std::size_t i = 0, sz = pinball_mask.size(); i < sz; ++i) {
+//                     if (pinball_mask[i]) {                  // not a missing value
                         
-                        DVector<double> hat_y = model.Psi() * model.f();   // non-parametric field 
+//                         DVector<double> hat_y = model.Psi() * model.f();   // non-parametric field 
 
-                        if (model_type == "param") { hat_y += model.X() * model.beta(); }
+//                         if (model_type == "param") { hat_y += model.X() * model.beta(); }
 
-                        pinball += my_pinball_loss(y(i, 0) - hat_y(i), alpha);     // note: use y, not model.y() since model.y() is masked! 
+//                         pinball += my_pinball_loss(y(i, 0) - hat_y(i), alpha);     // note: use y, not model.y() since model.y() is masked! 
 
-                    }
-                }
-                std::cout << "pinball: " << pinball << std::endl;
-                std::cout << "n_test: " << n_test << std::endl;
+//                     }
+//                 }
+//                 std::cout << "pinball: " << pinball << std::endl;
+//                 std::cout << "n_test: " << n_test << std::endl;
 
-                CV_Error(fold,0) = pinball / n_test; 
+//                 CV_Error(fold,0) = pinball / n_test; 
 
-                std::cout << "CV_Error(fold,0): " << CV_Error(fold,0) << std::endl;
-
-
-                // Save CV error vector
-                const static Eigen::IOFormat CSVFormatCV(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                std::ofstream fileCV_Error(solutions_path + "/fp_" + fpirls_iter_strategy +  "/CV_Error_alpha_" + std::to_string(alpha_int) + ".csv");
-                if(fileCV_Error.is_open()){
-                    fileCV_Error << CV_Error.format(CSVFormatCV);
-                    fileCV_Error.close();
-                }   
+//                 std::cout << "CV_Error(fold,0): " << CV_Error(fold,0) << std::endl;
 
 
-            }
+//                 // Save CV error vector
+//                 const static Eigen::IOFormat CSVFormatCV(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                 std::ofstream fileCV_Error(solutions_path + "/fp_" + fpirls_iter_strategy +  "/CV_Error_alpha_" + std::to_string(alpha_int) + ".csv");
+//                 if(fileCV_Error.is_open()){
+//                     fileCV_Error << CV_Error.format(CSVFormatCV);
+//                     fileCV_Error.close();
+//                 }   
 
-            idx++;
+
+//             }
+
+//             idx++;
         
-        }
+//         }
 
 
 
-    }
+//     }
 
 
 
-    if(mult_est){
+//     if(mult_est){
 
-        for(int fold = 0; fold < n_fold; ++fold){ 
+//         for(int fold = 0; fold < n_fold; ++fold){ 
 
-            std::cout << "####### fold: " << fold << "######" << std::endl;
+//             std::cout << "####### fold: " << fold << "######" << std::endl;
 
-            // refresh model definition     
-            MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
-            model.set_spatial_locations(space_locs);
-            model.set_preprocess_option(false); 
-            model.set_forcing_option(false);
-            model.set_max_iter(max_it_convergence_loop); 
-            model.set_gamma_init(gamma0); 
-            model.setLambdas_D(lambdas);
-            model.set_data(df);
+//             // refresh model definition     
+//             MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
+//             model.set_spatial_locations(space_locs);
+//             model.set_preprocess_option(false); 
+//             model.set_forcing_option(false);
+//             model.set_max_iter(max_it_convergence_loop); 
+//             model.set_gamma_init(gamma0); 
+//             model.setLambdas_D(lambdas);
+//             model.set_data(df);
 
-            // shuffle
-            DMatrix<double> space_locs_shuffle;
-            DMatrix<double> y_shuffle;
-            space_locs_shuffle.resize(model.n_spatial_locs(), 2);
-            y_shuffle.resize(model.n_spatial_locs(), 1);
+//             // shuffle
+//             DMatrix<double> space_locs_shuffle;
+//             DMatrix<double> y_shuffle;
+//             space_locs_shuffle.resize(model.n_spatial_locs(), 2);
+//             y_shuffle.resize(model.n_spatial_locs(), 1);
 
-            // std::cout << "model.n_spatial_locs() = " << model.n_spatial_locs() << std::endl;
-            // std::cout << "model.n_temporal_locs() = " << model.n_temporal_locs() << std::endl;
-            // std::cout << "model.n_locs() = " << model.n_locs() << std::endl;
+//             // std::cout << "model.n_spatial_locs() = " << model.n_spatial_locs() << std::endl;
+//             // std::cout << "model.n_temporal_locs() = " << model.n_temporal_locs() << std::endl;
+//             // std::cout << "model.n_locs() = " << model.n_locs() << std::endl;
 
-            // generate random permutation for space locs shuffle
-            auto rng_space_locs = std::default_random_engine(39592+fold);
-            std::vector<int> indexes_space_locs;
-            indexes_space_locs.resize(model.n_spatial_locs());
-            std::iota(indexes_space_locs.begin(), indexes_space_locs.end(), 0);
-            std::shuffle(std::begin(indexes_space_locs), std::end(indexes_space_locs), rng_space_locs);
+//             // generate random permutation for space locs shuffle
+//             auto rng_space_locs = std::default_random_engine(39592+fold);
+//             std::vector<int> indexes_space_locs;
+//             indexes_space_locs.resize(model.n_spatial_locs());
+//             std::iota(indexes_space_locs.begin(), indexes_space_locs.end(), 0);
+//             std::shuffle(std::begin(indexes_space_locs), std::end(indexes_space_locs), rng_space_locs);
 
-            for(int i = 0; i < model.n_spatial_locs(); i++) {
-                space_locs_shuffle(i,0) = model.locs()(indexes_space_locs[i],0);
-                space_locs_shuffle(i,1) = model.locs()(indexes_space_locs[i],1);
-            }
+//             for(int i = 0; i < model.n_spatial_locs(); i++) {
+//                 space_locs_shuffle(i,0) = model.locs()(indexes_space_locs[i],0);
+//                 space_locs_shuffle(i,1) = model.locs()(indexes_space_locs[i],1);
+//             }
 
 
-            // generate random permutation for y shuffle accordingly
-            for(int i=0; i<model.n_spatial_locs(); ++i){                    
-                y_shuffle(i, 0) = model.y()(indexes_space_locs[i], 0);
-            }    
+//             // generate random permutation for y shuffle accordingly
+//             for(int i=0; i<model.n_spatial_locs(); ++i){                    
+//                 y_shuffle(i, 0) = model.y()(indexes_space_locs[i], 0);
+//             }    
             
-            // std::cout << "dim y_shuffle = " << y_shuffle.rows() << ";" << y_shuffle.cols() << std::endl;
-            // std::cout << "dim space_locs_shuffle = " << space_locs_shuffle.rows() << " , " << space_locs_shuffle.cols() << std::endl;
+//             // std::cout << "dim y_shuffle = " << y_shuffle.rows() << ";" << y_shuffle.cols() << std::endl;
+//             // std::cout << "dim space_locs_shuffle = " << space_locs_shuffle.rows() << " , " << space_locs_shuffle.cols() << std::endl;
 
-            DMatrix<double> X_shuffle; 
-            if(model_type == "param"){
-                X_shuffle.resize(model.n_locs(), model.X().cols());
-                for(int k=0; k<model.X().cols();++k){
-                    for(int i=0; i<model.n_spatial_locs(); ++i){                    
-                        X_shuffle(i, k) = model.X()(indexes_space_locs[i], k);
-                    }       
-                }
-            }
+//             DMatrix<double> X_shuffle; 
+//             if(model_type == "param"){
+//                 X_shuffle.resize(model.n_locs(), model.X().cols());
+//                 for(int k=0; k<model.X().cols();++k){
+//                     for(int i=0; i<model.n_spatial_locs(); ++i){                    
+//                         X_shuffle(i, k) = model.X()(indexes_space_locs[i], k);
+//                     }       
+//                 }
+//             }
 
-            BlockFrame<double, int> df_shuffle;
-            df_shuffle.insert(OBSERVATIONS_BLK, y_shuffle);
-            if(model_type == "param")
-                df_shuffle.insert(DESIGN_MATRIX_BLK, X_shuffle);
+//             BlockFrame<double, int> df_shuffle;
+//             df_shuffle.insert(OBSERVATIONS_BLK, y_shuffle);
+//             if(model_type == "param")
+//                 df_shuffle.insert(DESIGN_MATRIX_BLK, X_shuffle);
 
 
-            // train-test split
-            std::pair<BinaryVector<Dynamic>, BinaryVector<Dynamic>> partition_mask = my_split(y_shuffle, fold, n_fold);   // indexes partition 
+//             // train-test split
+//             std::pair<BinaryVector<Dynamic>, BinaryVector<Dynamic>> partition_mask = my_split(y_shuffle, fold, n_fold);   // indexes partition 
 
-            std::vector<int> selected_indices_train;
-            for (size_t i = 0; i < partition_mask.first.size(); ++i) {
-                if (partition_mask.first[i] == 1) {
-                    selected_indices_train.push_back(i);
-                }
-            }
-            std::vector<int> selected_indices_test;
-            for (size_t i = 0; i < partition_mask.second.size(); ++i) {
-                if (partition_mask.second[i] == 1) {
-                    selected_indices_test.push_back(i);
-                }
-            }
+//             std::vector<int> selected_indices_train;
+//             for (size_t i = 0; i < partition_mask.first.size(); ++i) {
+//                 if (partition_mask.first[i] == 1) {
+//                     selected_indices_train.push_back(i);
+//                 }
+//             }
+//             std::vector<int> selected_indices_test;
+//             for (size_t i = 0; i < partition_mask.second.size(); ++i) {
+//                 if (partition_mask.second[i] == 1) {
+//                     selected_indices_test.push_back(i);
+//                 }
+//             }
 
-            unsigned int n_train = selected_indices_train.size(); 
-            unsigned int n_test = selected_indices_test.size();
+//             unsigned int n_train = selected_indices_train.size(); 
+//             unsigned int n_test = selected_indices_test.size();
 
-            // refresh setters 
-            model.set_spatial_locations(space_locs_shuffle);
-            model.set_preprocess_option(false); 
-            model.set_forcing_option(false);
-            model.set_max_iter(max_it_convergence_loop); 
-            model.set_gamma_init(gamma0); 
-            model.setLambdas_D(lambdas);
-            model.set_data(df_shuffle);
+//             // refresh setters 
+//             model.set_spatial_locations(space_locs_shuffle);
+//             model.set_preprocess_option(false); 
+//             model.set_forcing_option(false);
+//             model.set_max_iter(max_it_convergence_loop); 
+//             model.set_gamma_init(gamma0); 
+//             model.setLambdas_D(lambdas);
+//             model.set_data(df_shuffle);
 
-            // set test mask 
-            model.set_mask(partition_mask.second);   // discard test set from training phase
-            model.init();
-            model.solve();
+//             // set test mask 
+//             model.set_mask(partition_mask.second);   // discard test set from training phase
+//             model.init();
+//             model.solve();
 
-            BinaryVector<fdapde::Dynamic> pinball_mask = partition_mask.second & ~model.nan_mask();
-            // // check size
-            // std::cout << "pinball_mask size: " << pinball_mask.size() << "=" << n_total << std::endl;
+//             BinaryVector<fdapde::Dynamic> pinball_mask = partition_mask.second & ~model.nan_mask();
+//             // // check size
+//             // std::cout << "pinball_mask size: " << pinball_mask.size() << "=" << n_total << std::endl;
 
-            // pinball evaluation
-            double pinball = 0;
-            for (std::size_t i = 0, sz = pinball_mask.size(); i < sz; ++i) {
-                if (pinball_mask[i]) {                  // not a missing value
+//             // pinball evaluation
+//             double pinball = 0;
+//             for (std::size_t i = 0, sz = pinball_mask.size(); i < sz; ++i) {
+//                 if (pinball_mask[i]) {                  // not a missing value
                     
-                    DVector<double> hat_y = model.Psi_mult() * model.f();   // non-parametric field 
-                    // // check size
-                    // std::cout << "hat_y size: " << hat_y.size() << "=" << n_total*alphas.size() << std::endl;
+//                     DVector<double> hat_y = model.Psi_mult() * model.f();   // non-parametric field 
+//                     // // check size
+//                     // std::cout << "hat_y size: " << hat_y.size() << "=" << n_total*alphas.size() << std::endl;
 
-                    if (model_type == "param") { hat_y += model.X_mult() * model.beta(); }
+//                     if (model_type == "param") { hat_y += model.X_mult() * model.beta(); }
 
-                    for(int alpha_idx = 0; alpha_idx < alphas.size(); ++alpha_idx){
-                        double alpha = alphas[alpha_idx]; 
-                        // Given hat_y of length alphas.size() * n_total, extract the alpha-th element of size n_total
-                        DVector<double> hat_y_alpha = hat_y.segment(alpha_idx*n_total, n_total);
-                        // // Check size
-                        // std::cout << "hat_y_alpha size: " << hat_y_alpha.size() << "=" << n_total << std::endl;
+//                     for(int alpha_idx = 0; alpha_idx < alphas.size(); ++alpha_idx){
+//                         double alpha = alphas[alpha_idx]; 
+//                         // Given hat_y of length alphas.size() * n_total, extract the alpha-th element of size n_total
+//                         DVector<double> hat_y_alpha = hat_y.segment(alpha_idx*n_total, n_total);
+//                         // // Check size
+//                         // std::cout << "hat_y_alpha size: " << hat_y_alpha.size() << "=" << n_total << std::endl;
 
-                        // Given hat_y_alpha of size n_total, extract the i-th element and compute pinball loss
-                        pinball += my_pinball_loss(model.y()(i, 0) - hat_y_alpha(i), alpha);  
+//                         // Given hat_y_alpha of size n_total, extract the i-th element and compute pinball loss
+//                         pinball += my_pinball_loss(model.y()(i, 0) - hat_y_alpha(i), alpha);  
 
-                    }
-                }
-            }
-            std::cout << "pinball: " << pinball << std::endl;
-            std::cout << "n_test: " << n_test << std::endl;
+//                     }
+//                 }
+//             }
+//             std::cout << "pinball: " << pinball << std::endl;
+//             std::cout << "n_test: " << n_test << std::endl;
 
-            CV_Error(fold,0) = pinball / n_test; 
+//             CV_Error(fold,0) = pinball / n_test; 
 
-            std::cout << "CV_Error(fold,0): " << CV_Error(fold,0) << std::endl;
+//             std::cout << "CV_Error(fold,0): " << CV_Error(fold,0) << std::endl;
         
-        }
+//         }
 
-        // Save CV error vector
-        const static Eigen::IOFormat CSVFormatCV(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-        std::ofstream fileCV_Error(solutions_path_mult +  "/CV_Error.csv");
-        if(fileCV_Error.is_open()){
-            fileCV_Error << CV_Error.format(CSVFormatCV);
-            fileCV_Error.close();
-        }
+//         // Save CV error vector
+//         const static Eigen::IOFormat CSVFormatCV(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//         std::ofstream fileCV_Error(solutions_path_mult +  "/CV_Error.csv");
+//         if(fileCV_Error.is_open()){
+//             fileCV_Error << CV_Error.format(CSVFormatCV);
+//             fileCV_Error.close();
+//         }
 
 
 
-    }
+//     }
            
-}
+// }
 
 
 

@@ -71,9 +71,7 @@ template <typename Model_> class FPIRLS {
     // executes the FPIRLS algorithm
     void compute() {
         // update solver
-        std::cout << "calling fpirls_init 1" << std::endl;
 	m_->fpirls_init();
-        std::cout << "calling fpirls_init 2" << std::endl;
         // objective functional value at consecutive iterations
         double J_old = tolerance_ + 1, J_new = 0;
 	k_ = 0;
@@ -85,9 +83,7 @@ template <typename Model_> class FPIRLS {
             solver_.data().template insert<double>(OBSERVATIONS_BLK, m_->py());
             solver_.data().template insert<double>(WEIGHTS_BLK, m_->pW());  
 	    // update solver and solve
-        std::cout << "calling fpirls_init pre init :)" << std::endl;
 	    solver_.init();
-        std::cout << "calling fpirls_init post :)" << std::endl;
             solver_.solve();
             m_->fpirls_update_step(solver_.fitted(), solver_.beta());   // model specific update step
             // update objective functional J = data_loss + f^\top * P_{\lambda}(f) * f 
