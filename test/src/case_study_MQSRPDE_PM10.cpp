@@ -788,12 +788,12 @@ using fdapde::testing::read_csv;
 
 
 
-//-------------------------------------REPEATED OBSERVATIONS----------------------------------------------
+//--------------------------REPEATED OBSERVATIONS (x GRINS)----------------------------------------------
 
 // // gcv 
 // TEST(case_study_mqsrpde_gcv_obsrip, PM10_restricted_obsrip) {
 
-//     const std::string agg_data_type = "_mean_months"; 
+//     const std::string agg_data_type = "_daily"; 
 //     const std::string eps_string = "1e-1.5";   // "1e-0.25" "0"  "1e+0" "1e+0.5" "1e+1" "1e+2"
 
 //     std::string pde_type = "";  // ""  "tr" 
@@ -1119,18 +1119,15 @@ using fdapde::testing::read_csv;
 // }
 
 
-
-
 // run 
 TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
     const bool cluster = false; 
 
-    const std::string agg_data_type = "_mean_months";  //  "_mean_months" "_daily" "_daily2"
+    const std::string agg_data_type = "_daily";  //  "_mean_months" "_daily" "_daily2"
 
     std::string pde_type = "";  // "" "tr" "tr2"
     const std::string u_string = ""; 
-
 
     std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
                                   0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
@@ -1186,7 +1183,7 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
         }
     }
 
-    bool single_est = true;
+    bool single_est = false;
     bool mult_est = true;
 
     std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50, 50, 50, 50, 
@@ -1205,7 +1202,7 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
         pde_type = pde_type + "_par"; 
     }
      
-    const std::string cov_strategy = "10"; 
+    const std::string cov_strategy = "7"; 
     const std::string covariate_type = "cov_" + cov_strategy; 
     std::string covariate_type_for_data; 
     if(cov_strategy == "1" || cov_strategy == "2"){

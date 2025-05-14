@@ -90,7 +90,7 @@ template <typename Model_> class FPIRLS {
             k_++; J_old = J_new;
 	    J_new = m_->data_loss() + m_->ftPf(m_->lambda(), solver_.f(), solver_.g());
 
-        std::cout << "solver_.n_obs() = " << solver_.n_obs() << std::endl;
+        // std::cout << "solver_.n_obs() = " << solver_.n_obs() << std::endl;
         }
 
 

@@ -62,7 +62,7 @@ TEST(case_study_gcv, laplacian_parametric_samplingatlocations) {
     const bool return_smoothing = false ;    // metti exact gcv!! 
 
     std::string est_type = "quantile";    // mean quantile
-    std::vector<double> alphas = {0.95}; //, 0.9, 0.95}; 
+    std::vector<double> alphas = {0.99}; //, 0.9, 0.95}; 
 
     // Marco 
     std::string path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/Magistrale/Anno_II_Semestre_II/Thesis_shared/case_study/ARPA/Lombardia"; 
@@ -210,10 +210,10 @@ TEST(case_study_gcv, laplacian_parametric_samplingatlocations) {
 
         // 99% 
         {
-            for(double xs = -8.5; xs <= -5.0; xs += 0.1)    // -8.0; xs <= -5.9; xs += 0.1)  
+            for(double xs = -7.6; xs <= -6.0; xs += 0.2)    // -8.0; xs <= -5.9; xs += 0.1)  
                 lambdas99_d.push_back(std::pow(10,xs));
 
-            for(double xt = -3.0; xt <= -3.0; xt += 4.0)
+            for(double xt = -5.0; xt <= -5.0; xt += 4.0)
                 lambdas99_t.push_back(std::pow(10,xt));    
 
             for(auto i = 0; i < lambdas99_d.size(); ++i)
@@ -553,7 +553,7 @@ TEST(case_study_run, laplacian_nonparametric_samplingatlocations_timelocations_s
     const std::string eps_string = "1e-0.5";   // "0" "1e+0" "1e+1"
 
     std::string est_type = "quantile";    // mean quantile
-    std::vector<double> alphas = {0.95}; // {0.5, 0.90, 0.95}; 
+    std::vector<double> alphas = {0.99}; // {0.5, 0.90, 0.95}; 
     std::string correct = "" ; // "" -> "_corrected" if you want to take the corrected lambdas
 
     const std::string num_months = "one_month";   // "one_month" "two_months"

@@ -101,13 +101,14 @@ template <typename RegularizationType_>
         DVector<double> w_{};
         DiagMatrix<double> W_bar_{};
         SpMatrix<double> W_multiple_{}; 
-        DMatrix<double> X_multiple_{};    // M from dense to sparse 
-        DMatrix<double> XtWX_multiple_{};  // dense, but small (qxq)
+        DMatrix<double> X_multiple_{};     // h*n x h*q 
+        DMatrix<double> XtWX_multiple_{};  // dense, but small (h*q x h*q)
         Eigen::PartialPivLU<DMatrix<double>> invXtWX_multiple_{};   
-        DMatrix<double> Q_multiple_{}; 
-        DMatrix<double> H_multiple_{}; 
-        DMatrix<double> U_multiple_{};
-        DMatrix<double> V_multiple_{};
+        
+        // DMatrix<double> Q_multiple_{};   // inefficent to store ! 
+        // DMatrix<double> H_multiple_{};   // inefficent to store ! 
+        DMatrix<double> U_multiple_{};  // 2*h*N x h*q
+        DMatrix<double> V_multiple_{};  // h*q x 2*h*N
 
     public:
         IMPORT_REGRESSION_SYMBOLS;
@@ -146,8 +147,8 @@ template <typename RegularizationType_>
         const DVector<double>& f() const { return f_curr_; };            // estimate of spatial field
         const DVector<double>& g() const { return g_curr_; };            // PDE misfit
         const DVector<double>& beta() const { return beta_curr_; };      // estimate of regression coefficients
-        const DMatrix<double>& H_multiple(); 
-        const DMatrix<double>& Q_multiple(); 
+        // const DMatrix<double>& H_multiple(); 
+        // const DMatrix<double>& Q_multiple(); 
         // const SparseBlockMatrix<double,2,2>& A_mult() const { return A_; };              // debug
         const SpMatrix<double>& Psi_mult() const { return Psi_multiple_; };                 // debug
         // const SpMatrix<double>& W_mult() const { return W_multiple_debug; };             // debug
@@ -232,10 +233,12 @@ template <typename RegularizationType_>
                 std::cout << "dim X_multiple_ in MQSRPDE = " << X_multiple_.rows() << ";" << X_multiple_.cols() << std::endl;
 
                 XtWX_multiple_.resize(h_*q(), h_*q()); 
-                std::cout << "before H" << std::endl; 
-                H_multiple_.resize(n_locs()*h_, n_locs()*h_); 
-                std::cout << "after H" << std::endl; 
-                std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
+
+                // std::cout << "before H" << std::endl; 
+                // H_multiple_.resize(n_locs()*h_, n_locs()*h_); 
+                // std::cout << "after H" << std::endl; 
+                // std::cout << "dim H_multiple_ in MQSRPDE = " << H_multiple_.rows() << ";" << H_multiple_.cols() << std::endl;
+                
                 U_multiple_.resize(2*h_*n_basis(), h_*q());
                 V_multiple_.resize(h_*q(), 2*h_*n_basis());
             }
@@ -261,6 +264,17 @@ template <typename RegularizationType_>
             }       
             D_script_ = Kronecker(E_, In_);  
 
+        }
+
+        // efficient left multiplication by matrix Q
+        DMatrix<double> lmbQ_multiple(const DMatrix<double>& x) const {
+            if (!has_covariates()) return W_multiple_ * x;
+            std::cout << "in lmbQ_multiple 0" << std::endl;
+            DMatrix<double> v = X_multiple_.transpose() * W_multiple_ * x;  
+            std::cout << "in lmbQ_multiple 1" << std::endl; 
+            DMatrix<double> z = invXtWX_multiple_.solve(v);  
+            std::cout << "in lmbQ_multiple 2" << std::endl;     
+            return W_multiple_ * x - W_multiple_ * X_multiple_ * z;
         }
 
         // pinball loss
@@ -643,7 +657,6 @@ template <typename RegularizationType_>
                 // cache non-parametric matrix factorization for reuse
                 invA_.compute(A_);
 
-
                 // prepare rhs of linear system (TODO: generalize to non zero rhs)
                 b_.resize(A_.rows());
     
@@ -700,7 +713,11 @@ template <typename RegularizationType_>
                         // std::cout << "dim z_ = " << z_.rows() << ";" << z_.cols() << std::endl;
                         // std::cout << "dim t = " << t.rows() << ";" << t.cols() << std::endl;
 
-                        b_.block(0,0, h_*n_basis(),1) = -Psi_multiple_.transpose()*(Ihn_ - H_multiple().transpose())*(W_bar_*z_ + gamma0_*t);  
+
+                        // b_.block(0,0, h_*n_basis(),1) = -Psi_multiple_.transpose()*(Ihn_ - H_multiple().transpose())*(W_bar_*z_ + gamma0_*t);  
+                        // More efficient computation 
+                        b_.block(0,0, h_*n_basis(),1) = -Psi_multiple_.transpose()*lmbQ_multiple(W_bar_*z_ + gamma0_*t);  
+
 
 
                         // definition of matrices U and V  for application of woodbury formula
@@ -829,22 +846,23 @@ template <typename RegularizationType_>
         return pen; 
     }
 
-    template <typename RegularizationType>
-        const DMatrix<double>& MQSRPDE<RegularizationType>::H_multiple() {
+    // template <typename RegularizationType>
+    //     const DMatrix<double>& MQSRPDE<RegularizationType>::H_multiple() {
 
-        // compute H = X*(X^T*W*X)^{-1}*X^T*W
-        H_multiple_ = X_multiple_*(invXtWX_multiple_.solve(X_multiple_.transpose())*W_multiple_);  
+    //     // compute H = X*(X^T*W*X)^{-1}*X^T*W
+    //     H_multiple_ = X_multiple_*(invXtWX_multiple_.solve(X_multiple_.transpose())*W_multiple_);  
 
-        return H_multiple_;
-    }
+    //     return H_multiple_;
+    // }
 
-    template <typename RegularizationType>
-        const DMatrix<double>& MQSRPDE<RegularizationType>::Q_multiple() {
-        // compute Q = W(I - H) = W ( I - X*(X^T*W*X)^{-1}*X^T*W ) 
-        Q_multiple_ = W_multiple_*(DMatrix<double>::Identity(n_locs()*h_, n_locs()*h_) - H_multiple());
+    // template <typename RegularizationType>
+    //     const DMatrix<double>& MQSRPDE<RegularizationType>::Q_multiple() {
+    //     // compute Q = W(I - H) = W ( I - X*(X^T*W*X)^{-1}*X^T*W ) 
+    //     Q_multiple_ = W_multiple_*(DMatrix<double>::Identity(n_locs()*h_, n_locs()*h_) - H_multiple());
 
-        return Q_multiple_;
-    }
+    //     return Q_multiple_;
+    // }
+
 
     // returns the pinball loss at a specific x 
     template <typename RegularizationType>
