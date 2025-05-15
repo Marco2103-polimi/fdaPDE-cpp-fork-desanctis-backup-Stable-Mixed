@@ -269,11 +269,8 @@ template <typename RegularizationType_>
         // efficient left multiplication by matrix Q
         DMatrix<double> lmbQ_multiple(const DMatrix<double>& x) const {
             if (!has_covariates()) return W_multiple_ * x;
-            std::cout << "in lmbQ_multiple 0" << std::endl;
             DMatrix<double> v = X_multiple_.transpose() * W_multiple_ * x;  
-            std::cout << "in lmbQ_multiple 1" << std::endl; 
-            DMatrix<double> z = invXtWX_multiple_.solve(v);  
-            std::cout << "in lmbQ_multiple 2" << std::endl;     
+            DMatrix<double> z = invXtWX_multiple_.solve(v);     
             return W_multiple_ * x - W_multiple_ * X_multiple_ * z;
         }
 
@@ -663,7 +660,7 @@ template <typename RegularizationType_>
                 // assemble b_g = (lambda_1*u, ..., lambda_h*u)' 
                 DVector<double> b_g = u().replicate(h_, 1);   // u_1 = ... = u_h
   
-                std::cout << "u norm inf: " << b_g.cwiseAbs().maxCoeff() << std::endl; 
+                // std::cout << "u norm inf: " << b_g.cwiseAbs().maxCoeff() << std::endl; 
                 std::size_t count_lambda = 0; 
 
                 for(std::size_t ind = 0; ind < h_*n_basis(); ind+=n_basis()){
@@ -717,8 +714,6 @@ template <typename RegularizationType_>
                         // b_.block(0,0, h_*n_basis(),1) = -Psi_multiple_.transpose()*(Ihn_ - H_multiple().transpose())*(W_bar_*z_ + gamma0_*t);  
                         // More efficient computation 
                         b_.block(0,0, h_*n_basis(),1) = -Psi_multiple_.transpose()*lmbQ_multiple(W_bar_*z_ + gamma0_*t);  
-
-
 
                         // definition of matrices U and V  for application of woodbury formula
                         U_multiple_ = DMatrix<double>::Zero(2*h_*n_basis(), h_*q());

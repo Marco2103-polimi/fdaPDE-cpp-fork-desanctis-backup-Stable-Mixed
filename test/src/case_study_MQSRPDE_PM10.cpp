@@ -1119,20 +1119,425 @@ using fdapde::testing::read_csv;
 // }
 
 
-// run 
-TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
+// // run 
+// TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
-    const bool cluster = false; 
+//     const bool cluster = false; 
+
+//     const std::string agg_data_type = "_daily";  //  "_mean_months" "_daily" "_daily2"
+
+//     std::string pde_type = "";  // "" "tr" "tr2"
+//     const std::string u_string = ""; 
+
+//     std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
+//                                   0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
+//                                   0.75, 0.80, 0.85, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99    
+//                                  };
+
+//     std::string est_type = "quantile";    // mean quantile
+//     const bool force_lambdas = true; 
+
+//     std::string forcing_strategy = "3"; 
+//     std::string eps_string; 
+//     if(force_lambdas){
+//         eps_string = "lambdas_force_" + forcing_strategy; 
+//     } else{
+//         eps_string = "eps_1e-1.5";  
+//     }
+
+//     DVector<double> lambdas_to_force; 
+//     lambdas_to_force.resize(alphas.size());
+//     if(forcing_strategy == "1"){
+//         for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
+//             lambdas_to_force(idx) = std::pow(10,-6.0); 
+//         }
+//         for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
+//             lambdas_to_force(idx) = std::pow(10,-6.0);
+//         }
+//         for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
+//             lambdas_to_force(idx) = std::pow(10,-6.0);
+//         }
+//     }
+
+//     if(forcing_strategy == "2"){
+//         for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
+//             lambdas_to_force(idx) = std::pow(10,-6.5); 
+//         }
+//         for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
+//             lambdas_to_force(idx) = std::pow(10,-7.0);
+//         }
+//         for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
+//             lambdas_to_force(idx) = std::pow(10,-6.5);
+//         }
+//     }
+
+//     if(forcing_strategy == "3"){
+//         for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
+//             lambdas_to_force(idx) = std::pow(10,-6.0); 
+//         }
+//         for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
+//             lambdas_to_force(idx) = std::pow(10,-7.0);
+//         }
+//         for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
+//             lambdas_to_force(idx) = std::pow(10,-6.5);
+//         }
+//     }
+
+//     bool single_est = false;
+//     bool mult_est = true;
+
+//     std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50, 50, 50, 50, 
+//                                                            50, 50, 50, 50, 50, 50, 50, 50, 
+//                                                            50, 
+//                                                            50, 50, 50, 50, 50, 50, 50, 50, 50, 
+//                                                            50, 50, 50, 50}; 
+
+
+//     double gamma0 = 1.;   // initial crossing penalty parameter 
+//     std::string gamma0_str = "1"; 
+
+//     const std::string model_type = "param";  // "nonparam" "param"
+//     const std::string  cascading_model_type = "parametric";    // "nonparametric" "parametric"
+//     if(cascading_model_type == "parametric" && pde_type != ""){
+//         pde_type = pde_type + "_par"; 
+//     }
+     
+//     const std::string cov_strategy = "7"; 
+//     const std::string covariate_type = "cov_" + cov_strategy; 
+//     std::string covariate_type_for_data; 
+//     if(cov_strategy == "1" || cov_strategy == "2"){
+//         covariate_type_for_data = "dens.new_log.elev.original"; 
+//     }
+//     if(cov_strategy == "3"){
+//         covariate_type_for_data = "log.dens_log.elev.original"; 
+//     }
+//     if(cov_strategy == "4"){
+//         covariate_type_for_data = "log.dens.ch_log.elev.original"; 
+//     }
+//     if(cov_strategy == "5"){
+//         covariate_type_for_data = "N.dens.new_N.elev.original"; 
+//     }
+//     if(cov_strategy == "6"){
+//         covariate_type_for_data = "log.dens_N.elev.original"; 
+//     }
+//     if(cov_strategy == "7"){
+//         covariate_type_for_data = "sqrt.dens_log.elev.original"; 
+//     }
+//     if(cov_strategy == "8"){
+//         covariate_type_for_data = "sqrt.dens_sqrt.elev.original"; 
+//     }
+//     if(cov_strategy == "9"){
+//         covariate_type_for_data = "log.elev.original"; 
+//     }
+//     if(cov_strategy == "10"){
+//         covariate_type_for_data = "log.dens_sqrt.elev.original"; 
+//     }
+
+//     const std::string mesh_type = "canotto_fine";  // "square" "esagoni" "convex_hull" "CH_fine" "canotto_fine"
+//     const std::string mesh_type_param_casc = mesh_type;
+
+//     const unsigned int max_it_convergence_loop = 20;       // numero massimo iterazioni MM 
+
+//     // path 
+//     std::string path_data; 
+//     std::string path; 
+//     if(!cluster){
+//         path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/case_studies/grins_PM10/obs_rip"; 
+//         path_data = path + "/data" + agg_data_type;  
+//     } else{                                   
+//         path = "../data/models/mqsrpde_pm10";
+//         path_data = path; 
+//     }
+    
+//     std::string solutions_path; 
+
+//     if(!cluster){
+
+//         if(est_type == "mean"){
+//             if(model_type == "nonparam"){
+//                 solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type;
+//             } else{
+//                 solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type;
+//             }
+    
+//             if(pde_type != ""){
+//                 solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+//             }
+    
+//         }
+    
+//         if(est_type == "quantile"){
+//             if(model_type == "nonparam"){
+//                 solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + eps_string;
+//             } else{
+//                 solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type + "/" + eps_string;
+//             }
+    
+//             if(pde_type != ""){
+//                 solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+//             }
+    
+//         }
+    
+//     } else{
+//         solutions_path = path + "/results"; 
+//     }
+
+//     std::cout << "solution path: " << solutions_path << std::endl; ; 
+
+
+//     // define spatial domain and regularizing PDE
+//     MeshLoader<Triangulation<2, 2>> domain("mesh_lombardia_" + mesh_type);
+
+//     // import data and locs from files
+//     DMatrix<double> y; DMatrix<double> space_locs; DMatrix<double> X; 
+
+
+//     y = read_csv<double>(path_data + "/y.csv"); 
+//     space_locs = read_csv<double>(path_data + "/locs_rip.csv");
+//     if(model_type == "param"){
+//         X = read_csv<double>(path_data + "/covariates/X_rip_" + covariate_type_for_data + ".csv");
+//         std::cout << "dim X " << X.rows() << " " << X.cols() << std::endl;
+//         std::cout << "sum X " << X.sum() << std::endl;
+//     }
+      
+    
+//     // check dimensions
+//     std::cout << "dim space loc " << space_locs.rows() << " " << space_locs.cols() << std::endl;
+//     std::cout << "dim y " << y.rows() << " " << y.cols() << std::endl;
+
+
+//     BlockFrame<double, int> df;
+//     df.insert(OBSERVATIONS_BLK, y);
+//     if(model_type == "param")
+//         df.insert(DESIGN_MATRIX_BLK, X);
+   
+
+//     // Laplacian 
+//     DMatrix<double> u = DMatrix<double>::Zero(domain.mesh.n_cells() * 3, 1);
+//     std::cout << "u dimensions : " << u.rows() << " , " << u.cols() << std::endl ; 
+    
+//     auto L = -laplacian<FEM>();
+
+
+//     PDE<decltype(domain.mesh), decltype(L), DMatrix<double>, FEM, fem_order<1>> problem(domain.mesh, L, u);
+
+
+//     std::cout << "--------------------------------RUN STARTS--------------------------------" << std::endl; 
+//     if(est_type == "mean"){
+
+//         SRPDE model(problem, Sampling::pointwise);
+    
+//         // set model's data
+//         model.set_spatial_locations(space_locs);
+
+//         // Read optima lambdas 
+//         double lambda_S; 
+//         std::ifstream fileLambdaS_opt(solutions_path + "/lambda_s_opt.csv");
+//         if(fileLambdaS_opt.is_open()){
+//             fileLambdaS_opt >> lambda_S; 
+//             fileLambdaS_opt.close();
+//         }
+
+//         std::cout << "lambda S" << lambda_S << std::endl;
+
+//         model.set_lambda_D(lambda_S);
+        
+//         model.set_data(df);
+
+//         model.init();
+//         model.solve();
+
+//         // Save C++ solution 
+//         DMatrix<double> computedF = model.f();
+//         const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//         std::ofstream filef(solutions_path + "/f.csv");
+//         if (filef.is_open()){
+//             filef << computedF.format(CSVFormatf);
+//             filef.close();
+//         }
+
+//         DMatrix<double> computedFn = model.Psi(fdapde::models::not_nan())*model.f();
+//         const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//         std::ofstream filefn(solutions_path + "/fn.csv");
+//         if (filefn.is_open()){
+//             filefn << computedFn.format(CSVFormatfn);
+//             filefn.close();
+//         }
+
+//         if(model_type == "param"){
+//             DMatrix<double> computedBeta = model.beta();
+//             const static Eigen::IOFormat CSVFormatBeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//             std::ofstream filebeta(solutions_path + "/beta.csv");
+//             if (filebeta.is_open()){
+//                 filebeta << computedBeta.format(CSVFormatBeta);
+//                 filebeta.close();
+//             }
+//         }
+
+//     }
+
+//     if(est_type == "quantile"){
+
+//         if(single_est){
+//             std::cout << "-----------------------SINGLE running---------------" << std::endl;
+
+//             std::size_t idx = 0;
+
+//             std::string solutions_path_single = solutions_path; 
+
+//             for(double alpha : alphas){
+
+//                 unsigned int alpha_int = alphas[idx]*100;  
+
+//                 QSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alpha);
+//                 model.set_spatial_locations(space_locs);
+//                 model.set_fpirls_max_iter(num_fpirls_iter_per_alpha[idx]); 
+               
+//                 double lambda;
+                
+//                 if(force_lambdas){
+//                     lambda = lambdas_to_force(idx);
+//                 } else{
+//                     std::ifstream fileLambda(solutions_path_single + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//                     if(fileLambda.is_open()){
+//                         fileLambda >> lambda; 
+//                         fileLambda.close();
+//                     }
+//                 }
+
+//                 model.set_lambda_D(lambda);
+
+//                 // set model data
+//                 model.set_data(df);
+
+//                 // solve smoothing problem
+//                 model.init();
+//                 model.solve();
+
+//                 // Save solution
+//                 DMatrix<double> computedF = model.f();
+//                 const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                 std::ofstream filef(solutions_path_single + "/f_" + std::to_string(alpha_int) + ".csv");
+//                 if(filef.is_open()){
+//                     filef << computedF.format(CSVFormatf);
+//                     filef.close();
+//                 }
+
+//                 DMatrix<double> computedFn = model.Psi()*model.f();
+//                 const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                 std::ofstream filefn(solutions_path_single + "/fn_" + std::to_string(alpha_int) + ".csv");
+//                 if(filefn.is_open()){
+//                     filefn << computedFn.format(CSVFormatfn);
+//                     filefn.close();
+//                 }
+       
+
+//                 if(model_type == "param"){
+//                     DMatrix<double> computedBeta = model.beta(); 
+//                     const static Eigen::IOFormat CSVFormatBeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                     std::ofstream filebeta(solutions_path_single + "/beta_" + std::to_string(alpha_int) + ".csv");
+//                     if(filebeta.is_open()){
+//                         filebeta << computedBeta.format(CSVFormatBeta);
+//                         filebeta.close();
+//                     }
+//                 }
+             
+//                 idx++;
+//             }
+
+//         }
+        
+//         if(mult_est){
+
+//             std::cout << "-----------------------MULTIPLE running---------------" << std::endl;
+
+//             std::string solutions_path_mult; 
+//             if(!cluster){
+//                 solutions_path_mult = solutions_path + "/g_" + gamma0_str;
+//             } else{
+//                 solutions_path_mult = solutions_path;
+//             }
+            
+            
+//             MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
+//             model.set_spatial_locations(space_locs);
+//             model.set_preprocess_option(false); 
+//             model.set_forcing_option(false);
+//             model.set_max_iter(max_it_convergence_loop); 
+//             model.set_gamma_init(gamma0); 
+
+//             // use optimal lambda to avoid possible numerical issues
+//             DMatrix<double> lambdas;
+//             DVector<double> lambdas_temp; 
+//             lambdas_temp.resize(alphas.size());
+
+//             if(force_lambdas){
+//                 lambdas_temp = lambdas_to_force;
+//             } else{
+//                 for(std::size_t idx = 0; idx < alphas.size(); ++idx){
+//                     unsigned int alpha_int = alphas[idx]*100;  
+//                     std::ifstream fileLambdas(solutions_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
+//                     if(fileLambdas.is_open()){
+//                         fileLambdas >> lambdas_temp(idx); 
+//                         fileLambdas.close();
+//                     }
+//                 }
+//             }
+
+//             lambdas = lambdas_temp;              
+//             model.setLambdas_D(lambdas);
+
+//             // set model data 
+//             model.set_data(df);
+
+//             // solve smoothing problem
+//             model.init(); 
+//             model.solve(); 
+
+//             // Save solution
+//             DMatrix<double> computedF = model.f();
+//             const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//             std::ofstream filef(solutions_path_mult +  "/f_all.csv");
+//             if(filef.is_open()){
+//                 filef << computedF.format(CSVFormatf);
+//                 filef.close();
+//             }
+
+//             DMatrix<double> computedFn = model.Psi_mult()*model.f();
+//             const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//             std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
+//             if(filefn.is_open()){
+//                 filefn << computedFn.format(CSVFormatfn);
+//                 filefn.close();
+//             }
+
+            
+//             if(model_type == "param"){
+//                 DMatrix<double> computedBeta = model.beta();
+//                 const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+//                 std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
+//                 if(filebeta.is_open()){
+//                     filebeta << computedBeta.format(CSVFormatbeta);
+//                     filebeta.close();
+//                 }
+//             }
+//         }
+        
+
+//     }        
+// }
+
+
+// run x data cleaning 
+TEST(case_study_mqsrpde_run_datacleaning, PM10_restricted_datacleaning) {
 
     const std::string agg_data_type = "_daily";  //  "_mean_months" "_daily" "_daily2"
 
     std::string pde_type = "";  // "" "tr" "tr2"
     const std::string u_string = ""; 
 
-    std::vector<double> alphas = {0.01, 0.02, 0.03, 0.04, 0.05, 0.10, 0.15, 0.20, 0.25, 
-                                  0.30, 0.35, 0.40, 0.45, 0.5, 0.55, 0.60, 0.65, 0.70, 
-                                  0.75, 0.80, 0.85, 0.90, 0.95, 0.96, 0.97, 0.98, 0.99    
-                                 };
+    std::vector<double> alphas = {0.01, 0.99};
 
     std::string est_type = "quantile";    // mean quantile
     const bool force_lambdas = true; 
@@ -1147,50 +1552,14 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
     DVector<double> lambdas_to_force; 
     lambdas_to_force.resize(alphas.size());
-    if(forcing_strategy == "1"){
-        for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
-            lambdas_to_force(idx) = std::pow(10,-6.0); 
-        }
-        for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
-            lambdas_to_force(idx) = std::pow(10,-6.0);
-        }
-        for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
-            lambdas_to_force(idx) = std::pow(10,-6.0);
-        }
-    }
-
-    if(forcing_strategy == "2"){
-        for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
-            lambdas_to_force(idx) = std::pow(10,-6.5); 
-        }
-        for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
-            lambdas_to_force(idx) = std::pow(10,-7.0);
-        }
-        for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
-            lambdas_to_force(idx) = std::pow(10,-6.5);
-        }
-    }
-
     if(forcing_strategy == "3"){
-        for(int idx = 0; idx < 9; ++idx){  // 1% - 25% 
-            lambdas_to_force(idx) = std::pow(10,-6.0); 
-        }
-        for(int idx = 9; idx < 18; ++idx){  // 30% - 70% 
-            lambdas_to_force(idx) = std::pow(10,-7.0);
-        }
-        for(int idx = 18; idx < 27; ++idx){  // 75% - 99% 
-            lambdas_to_force(idx) = std::pow(10,-6.5);
-        }
+        lambdas_to_force(0) = std::pow(10,-6.0);   // first quantile
+        lambdas_to_force(1) = std::pow(10,-6.5);   // last quantile
     }
 
-    bool single_est = false;
-    bool mult_est = true;
+    bool single_est = true;
 
-    std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50, 50, 50, 50, 
-                                                           50, 50, 50, 50, 50, 50, 50, 50, 
-                                                           50, 
-                                                           50, 50, 50, 50, 50, 50, 50, 50, 50, 
-                                                           50, 50, 50, 50}; 
+    std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50}; 
 
 
     double gamma0 = 1.;   // initial crossing penalty parameter 
@@ -1241,48 +1610,23 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
     // path 
     std::string path_data; 
     std::string path; 
-    if(!cluster){
-        path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/case_studies/grins_PM10/obs_rip"; 
-        path_data = path + "/data" + agg_data_type;  
-    } else{                                   
-        path = "../data/models/mqsrpde_pm10";
-        path_data = path; 
-    }
-    
-    std::string solutions_path; 
 
-    if(!cluster){
-
-        if(est_type == "mean"){
-            if(model_type == "nonparam"){
-                solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type;
-            } else{
-                solutions_path = path + "/results" + agg_data_type + "/SRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type;
-            }
+    path = "/mnt/c/Users/marco/OneDrive - Politecnico di Milano/Corsi/PhD/Codice/case_studies/grins_PM10/data_cleaning"; 
+    path_data = path + "/data";  
     
-            if(pde_type != ""){
-                solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
-            }
-    
+    std::string solutions_path;
+    if(est_type == "quantile"){
+        if(model_type == "nonparam"){
+            solutions_path = path + "/results/MQSRPDE/" + model_type + "/" + mesh_type + "/" + eps_string;
+        } else{
+            solutions_path = path + "/results/MQSRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type + "/" + eps_string;
         }
-    
-        if(est_type == "quantile"){
-            if(model_type == "nonparam"){
-                solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + eps_string;
-            } else{
-                solutions_path = path + "/results" + agg_data_type + "/MQSRPDE/" + model_type + "/" + mesh_type + "/" + covariate_type + "/" + eps_string;
-            }
-    
-            if(pde_type != ""){
-                solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
-            }
-    
-        }
-    
-    } else{
-        solutions_path = path + "/results"; 
-    }
 
+        if(pde_type != ""){
+            solutions_path = solutions_path + "/pde_" + pde_type + "/u_" + u_string; 
+        }
+
+    }
     std::cout << "solution path: " << solutions_path << std::endl; ; 
 
 
@@ -1324,59 +1668,6 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
 
     std::cout << "--------------------------------RUN STARTS--------------------------------" << std::endl; 
-    if(est_type == "mean"){
-
-        SRPDE model(problem, Sampling::pointwise);
-    
-        // set model's data
-        model.set_spatial_locations(space_locs);
-
-        // Read optima lambdas 
-        double lambda_S; 
-        std::ifstream fileLambdaS_opt(solutions_path + "/lambda_s_opt.csv");
-        if(fileLambdaS_opt.is_open()){
-            fileLambdaS_opt >> lambda_S; 
-            fileLambdaS_opt.close();
-        }
-
-        std::cout << "lambda S" << lambda_S << std::endl;
-
-        model.set_lambda_D(lambda_S);
-        
-        model.set_data(df);
-
-        model.init();
-        model.solve();
-
-        // Save C++ solution 
-        DMatrix<double> computedF = model.f();
-        const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-        std::ofstream filef(solutions_path + "/f.csv");
-        if (filef.is_open()){
-            filef << computedF.format(CSVFormatf);
-            filef.close();
-        }
-
-        DMatrix<double> computedFn = model.Psi(fdapde::models::not_nan())*model.f();
-        const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-        std::ofstream filefn(solutions_path + "/fn.csv");
-        if (filefn.is_open()){
-            filefn << computedFn.format(CSVFormatfn);
-            filefn.close();
-        }
-
-        if(model_type == "param"){
-            DMatrix<double> computedBeta = model.beta();
-            const static Eigen::IOFormat CSVFormatBeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            std::ofstream filebeta(solutions_path + "/beta.csv");
-            if (filebeta.is_open()){
-                filebeta << computedBeta.format(CSVFormatBeta);
-                filebeta.close();
-            }
-        }
-
-    }
-
     if(est_type == "quantile"){
 
         if(single_est){
@@ -1405,6 +1696,7 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
                         fileLambda.close();
                     }
                 }
+                std::cout << "lambda " << lambda << std::endl;
 
                 model.set_lambda_D(lambda);
 
@@ -1448,88 +1740,6 @@ TEST(case_study_mqsrpde_run_obsrip, PM10_restricted_obsrip) {
 
         }
         
-        if(mult_est){
-
-            std::cout << "-----------------------MULTIPLE running---------------" << std::endl;
-
-            std::string solutions_path_mult; 
-            if(!cluster){
-                solutions_path_mult = solutions_path + "/g_" + gamma0_str;
-            } else{
-                solutions_path_mult = solutions_path;
-            }
-            
-            
-            MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
-            model.set_spatial_locations(space_locs);
-            model.set_preprocess_option(false); 
-            model.set_forcing_option(false);
-            model.set_max_iter(max_it_convergence_loop); 
-            model.set_gamma_init(gamma0); 
-
-            // use optimal lambda to avoid possible numerical issues
-            DMatrix<double> lambdas;
-            DVector<double> lambdas_temp; 
-            lambdas_temp.resize(alphas.size());
-
-            if(force_lambdas){
-                lambdas_temp = lambdas_to_force;
-            } else{
-                for(std::size_t idx = 0; idx < alphas.size(); ++idx){
-                    unsigned int alpha_int = alphas[idx]*100;  
-                    std::ifstream fileLambdas(solutions_path + "/lambdas_opt_alpha_" + std::to_string(alpha_int) + ".csv");
-                    if(fileLambdas.is_open()){
-                        fileLambdas >> lambdas_temp(idx); 
-                        fileLambdas.close();
-                    }
-                }
-            }
-
-            lambdas = lambdas_temp;     
-            std::cout << "here 1" << std::endl;           
-            model.setLambdas_D(lambdas);
-
-            // set model data
-            std::cout << "here 2" << std::endl;  
-            model.set_data(df);
-
-            // solve smoothing problem
-            std::cout << "here 3" << std::endl;  
-            model.init();
-            std::cout << "here 4" << std::endl;  
-            model.solve();
-            std::cout << "here 5" << std::endl;  
-
-            // Save solution
-            DMatrix<double> computedF = model.f();
-            const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            std::ofstream filef(solutions_path_mult +  "/f_all.csv");
-            if(filef.is_open()){
-                filef << computedF.format(CSVFormatf);
-                filef.close();
-            }
-
-            DMatrix<double> computedFn = model.Psi_mult()*model.f();
-            const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
-            if(filefn.is_open()){
-                filefn << computedFn.format(CSVFormatfn);
-                filefn.close();
-            }
-
-            
-            if(model_type == "param"){
-                DMatrix<double> computedBeta = model.beta();
-                const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
-                if(filebeta.is_open()){
-                    filebeta << computedBeta.format(CSVFormatbeta);
-                    filebeta.close();
-                }
-            }
-        }
-        
 
     }        
 }
-
