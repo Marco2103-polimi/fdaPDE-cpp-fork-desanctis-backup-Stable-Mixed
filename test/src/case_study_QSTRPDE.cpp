@@ -46,7 +46,7 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 // // gcv time
 // TEST(case_study_gcv, laplacian_parametric_samplingatlocations) {
 
-//     const std::string eps_string = "1e-1";   // "1e-1" "1e-0.25" "0"  "1e+0" "1e+0.5" "1e+1" "1e+2"
+//     const std::string eps_string = "1e-0.75";   // "1e-1"  "1e+0" "1e-0.75"
 
 //     std::string gcv_type = "stochastic";   // "exact" "stochastic"  ---> MODIFICA ANCHE GIU'!
 //     std::size_t seed = 438172;
@@ -55,14 +55,14 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //     const std::string model_type = "parametric";  // "nonparametric" "parametric"
 //     const std::string pde_type = "";        // "transport"
 //     const std::string u_string = "1";               // value of u in case of transport
-//     const std::string covariate_type = "dens.new";  // "dens.new_log.elev.original";
+//     const std::string covariate_type = "dens.new_log.elev.original";  // "dens.new_log.elev.original";
 //     // const std::vector<std::string> covariate_type_vec = {"dens"};
 //     const std::string mesh_type = "convex_hull";  // "square" "esagoni" "convex_hull"
 //     const std::string pollutant = "NO2";
 //     const bool return_smoothing = false ;    // metti exact gcv!! 
 
 //     std::string est_type = "quantile";    // mean quantile
-//     std::vector<double> alphas = {0.99}; //, 0.9, 0.95}; 
+//     std::vector<double> alphas = {0.95}; //, 0.9, 0.95}; 
 //     std::string lambdaT_string = "/lambT-3";   // ONLY for 99% !! 
 
 //     // Marco 
@@ -198,10 +198,10 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 
 //         // 95% 
 //         {
-//             for(double xs = -7.75; xs <= -6.25; xs += 0.1)
+//             for(double xs = -8.0; xs <= -4.0; xs += 0.25)
 //                 lambdas95_d.push_back(std::pow(10,xs));
 
-//             for(double xt = -5.0; xt <= -5.0; xt += 4.0)
+//             for(double xt = -5.0; xt <= -2.9; xt += 2.0)
 //                 lambdas95_t.push_back(std::pow(10,xt));    
 
 //             for(auto i = 0; i < lambdas95_d.size(); ++i)
@@ -442,6 +442,9 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //             if(eps_string == "1e-1"){
 //                 model.set_eps_power(-1.0); 
 //             }
+//             if(eps_string == "1e-0.75"){
+//                 model.set_eps_power(-0.75); 
+//             }
 //             if(eps_string == "1e-0.5"){
 //                 model.set_eps_power(-0.5); 
 //             }
@@ -571,10 +574,10 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 // // run time
 // TEST(case_study_run, laplacian_nonparametric_samplingatlocations_timelocations_separable_monolithic_missingdata) {
 
-//     const std::string eps_string = "1e-1";   // "0" "1e+0" "1e+1"
+//     const std::string eps_string = "1e-0.75";   // "0" "1e+0" "1e+1" "1e-0.75"
 
 //     std::string est_type = "quantile";    // mean quantile
-//     std::vector<double> alphas = {0.99}; // {0.5, 0.90, 0.95}; 
+//     std::vector<double> alphas = {0.95}; // {0.5, 0.90, 0.95}; 
 //     std::string lambdaT_string = "/lambT-3";   // ONLY for 99% !! 
 
 //     std::string correct = "" ; // "" -> "_corrected" if you want to take the corrected lambdas
@@ -583,8 +586,8 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //     const std::string model_type = "parametric";  // "nonparametric" "parametric"
 //     const std::string pde_type = "";                // "transport"
 //     const std::string u_string = "1";               // value of u in case of transport
-//     const std::string covariate_type = "dens.new"; // "dens.new_log.elev.original";
-//     bool force_lambda = false ;   // ATT: cambia path di salvataggio 
+//     const std::string covariate_type = "dens.new_log.elev.original"; // "dens.new_log.elev.original";
+//     bool force_lambda = false;   // ATT: cambia path di salvataggio 
 //     // const std::vector<std::string> covariate_type_vec = {"rain_wind_radiation_dens", "wind_radiation_dens", "radiation_dens", "dens"};
 //     const std::string mesh_type = "convex_hull";  // "square" "esagoni" "convex_hull"
 //     const std::string pollutant = "NO2"; 
@@ -793,7 +796,8 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //             }
 
 //             if(force_lambda){
-//                 lambda_S = std::pow(10, -7); 
+//                 lambda_S = 3.162277660168379 *  std::pow(10, -7);;  
+//                 lambda_T = std::pow(10, -5);
 //             }
 
 //             std::cout << "lambda S " << lambda_S << std::endl;
@@ -834,7 +838,6 @@ double my_pinball_loss(double x, double alpha) { return 0.5 * std::abs(x) + (alp
 //                 }
 //             }
 
-
 //         }
 
 //     }        
@@ -849,8 +852,8 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
     // ATT eps_string chosen below on the basis of alpha!! 
 
     std::string est_type = "quantile";    // mean quantile
-    std::vector<double> alphas = {0.99}; // {0.5, 0.90, 0.95}; 
-    std::string lambdaT_string = "/lambT-3";   // ONLY for 99% !! 
+    std::vector<double> alphas = {0.95}; // {0.5, 0.90, 0.95}; 
+    std::string lambdaT_string = "/lambT-3";  // it will use this for 99%, "" otherwise
 
     std::string correct = "" ; // "" -> "_corrected" if you want to take the corrected lambdas
 
@@ -858,7 +861,7 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
     const std::string model_type = "parametric";  // "nonparametric" "parametric"
     const std::string pde_type = "";        // "transport"
     const std::string u_string = "1";               // value of u in case of transport
-    const std::string covariate_type = "dens.new"; // "dens.new_log.elev.original";
+    const std::string covariate_type = "dens.new_log.elev.original"; // "dens.new_log.elev.original";
     bool force_lambda = false ;   // ATT: cambia path di salvataggio 
     // const std::vector<std::string> covariate_type_vec = {"rain_wind_radiation_dens", "wind_radiation_dens", "radiation_dens", "dens"};
     const std::string mesh_type = "convex_hull";  // "square" "esagoni" "convex_hull"
@@ -997,7 +1000,6 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
     unsigned int idx = 0;
     for(double alpha : alphas){
 
-
         unsigned int alpha_int = alpha*100; 
         std::string alpha_string = std::to_string(alpha_int); 
 
@@ -1014,10 +1016,14 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
         if(alpha_string == "50"){
             eps_string = "1e-2";
         }
-        if(alpha_string == "95" || alpha_string == "99"){
+        if(alpha_string == "95"){
+            eps_string = "1e-0.75";
+        }
+        if(alpha_string == "99"){
             eps_string = "1e-1";
         }
 
+        std::cout << "solutions_path = " << solutions_path + "/alpha_" + alpha_string + "/eps_" + eps_string + temp_lambda_str << std::endl;  
         // Read optima lambdas 
         double lambda_T; double lambda_S; 
         std::ifstream fileLambdaT_opt(solutions_path + "/alpha_" + alpha_string + "/eps_" + eps_string + temp_lambda_str + "/lambda_t_opt" + correct + ".csv");
@@ -1079,6 +1085,16 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
 
             model_train.init();
             model_train.solve();
+
+            std::cout << "Save betas" << std::endl;
+
+            DMatrix<double> computedBeta = model_train.beta();
+            const static Eigen::IOFormat CSVFormatBeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            std::ofstream filebeta(solutions_path + "/alpha_" + alpha_string + "/eps_" + eps_string + temp_lambda_str + "/CV" + "/betas_" + std::to_string(fold+1) + ".csv");
+            if(filebeta.is_open()){
+                filebeta << computedBeta.format(CSVFormatBeta);
+                filebeta.close();
+            }
 
 
            // compute error on test set
@@ -1183,6 +1199,8 @@ TEST(case_study_run, CV_error_laplacian_nonparametric_samplingatlocations_timelo
             filescores_intensity_sforamenti.close();
         }
 
+
+    
         idx++; 
 
     }        
