@@ -51,7 +51,6 @@ template <typename Model_> class FPIRLS {
   
     // initialize internal smoothing solver
     void init() {
-        std::cout << "FPIRLS: init" << std::endl;
         if (!solver_) {   // default solver initialization
             using SolverType = typename std::conditional<
               is_space_only<Model>::value, SRPDE,
@@ -91,9 +90,8 @@ template <typename Model_> class FPIRLS {
             k_++; J_old = J_new;
 	    J_new = m_->data_loss() + m_->ftPf(m_->lambda(), solver_.f(), solver_.g());
 
-        // std::cout << "solver_.n_obs() = " << solver_.n_obs() << std::endl;
         }
-
+        std::cout << "FPIRLS final iterations " << k_ << ", with J = " << J_new << std::endl;
 
         return;
     }
