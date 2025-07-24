@@ -38,6 +38,8 @@ using fdapde::testing::MeshLoader;
 using fdapde::testing::read_mtx;
 using fdapde::testing::read_csv;
 
+using namespace std::chrono;  // for computational time  
+
 
 //-----------------------------------IWFOS----------------------------------------------
 
@@ -2000,12 +2002,14 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
         }
     }
 
-    bool single_est = true;
+    bool single_est = false;
     bool mult_est = true;
+    bool compute_times = true; 
 
     std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50, 50, 50, 50, 50,  
                                                            50, 50, 50, 50, 50, 50, 50, 50}; 
 
+    unsigned int num_fpirls_iter_multiple = 200; // number of iterations for the FPIRLS algorithm for the single initialization
 
     double gamma0 = 1.;   // initial crossing penalty parameter 
     std::string gamma0_str = "1"; 
@@ -2050,7 +2054,7 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
         covariate_type_for_data = "sqrt.dens_log1p.elev.original"; 
     }
 
-    const std::string mesh_type = "canotto_inla"; 
+    const std::string mesh_type = "canotto_inla";   
     const std::string mesh_type_param_casc = mesh_type;
 
     const unsigned int max_it_convergence_loop = 20;       // numero massimo iterazioni MM 
@@ -2208,13 +2212,20 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
                 solutions_path_mult = solutions_path;
             }
             
+
+
+            // Start measuring time
+            auto start_time = high_resolution_clock::now();
             
+
             MQSRPDE<SpaceOnly> model(problem, Sampling::pointwise, alphas);
             model.set_spatial_locations(space_locs);
             model.set_preprocess_option(false); 
             model.set_forcing_option(false);
             model.set_max_iter(max_it_convergence_loop); 
             model.set_gamma_init(gamma0); 
+            model.set_maxiter_fpirls_single(num_fpirls_iter_multiple); 
+            
 
             // use optimal lambda to avoid possible numerical issues
             DMatrix<double> lambdas;
@@ -2244,33 +2255,49 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
             model.init(); 
             model.solve(); 
 
-            // Save solution
-            DMatrix<double> computedF = model.f();
-            const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            std::ofstream filef(solutions_path_mult +  "/f_all.csv");
-            if(filef.is_open()){
-                filef << computedF.format(CSVFormatf);
-                filef.close();
-            }
 
-            DMatrix<double> computedFn = model.Psi_mult()*model.f();
-            const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
-            if(filefn.is_open()){
-                filefn << computedFn.format(CSVFormatfn);
-                filefn.close();
-            }
+            // Stop measuring time
+            auto stop_time = high_resolution_clock::now();
+            auto duration = duration_cast<milliseconds>(stop_time - start_time).count();
+            std::cout << "Execution time: " << duration << " ms" << std::endl;
 
-            
-            if(model_type == "param"){
-                DMatrix<double> computedBeta = model.beta();
-                const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-                std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
-                if(filebeta.is_open()){
-                    filebeta << computedBeta.format(CSVFormatbeta);
-                    filebeta.close();
+            if(compute_times){
+
+                // Save computational time 
+                std::ofstream file_time(solutions_path_mult + "/time.csv"); 
+                if(file_time.is_open()) {
+                    file_time << duration << "\n"; // Write execution time
+                    file_time.close();
                 }
             }
+
+            // // Save solution
+            // DMatrix<double> computedF = model.f();
+            // const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            // std::ofstream filef(solutions_path_mult +  "/f_all.csv");
+            // if(filef.is_open()){
+            //     filef << computedF.format(CSVFormatf);
+            //     filef.close();
+            // }
+
+            // DMatrix<double> computedFn = model.Psi_mult()*model.f();
+            // const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            // std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
+            // if(filefn.is_open()){
+            //     filefn << computedFn.format(CSVFormatfn);
+            //     filefn.close();
+            // }
+
+            
+            // if(model_type == "param"){
+            //     DMatrix<double> computedBeta = model.beta();
+            //     const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            //     std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
+            //     if(filebeta.is_open()){
+            //         filebeta << computedBeta.format(CSVFormatbeta);
+            //         filebeta.close();
+            //     }
+            // }
         }
         
 
