@@ -1975,13 +1975,21 @@ using namespace std::chrono;  // for computational time
 TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
 
     const bool cluster = false; 
+    const bool extended_seq = true; // true to fit on the entire support (for density reconstruction)
 
     std::string pde_type = "";  // "" "tr" "tr2"
     const std::string u_string = ""; 
 
-    std::vector<double> alphas = {0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800,
-                                  0.825, 0.850, 0.875, 0.900, 0.925, 0.950, 0.975   
-                                 };
+    std::vector<double> alphas; 
+    if(!extended_seq){
+        alphas = {0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800,
+                    0.825, 0.850, 0.875, 0.900, 0.925, 0.950, 0.975};
+    } else{
+        alphas = {0.010, 0.050, 0.100, 0.150, 0.200, 0.250, 0.300,
+                  0.350, 0.400, 0.450, 0.500, 0.550, 0.600, 
+                  0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800,
+                  0.825, 0.850, 0.875, 0.900, 0.925, 0.950, 0.975};
+    }
 
     std::string est_type = "quantile";    // mean quantile
     const bool force_lambdas = true; 
@@ -2006,9 +2014,10 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
     bool mult_est = true;
     bool compute_times = true; 
 
-    std::vector<unsigned int> num_fpirls_iter_per_alpha = {50, 50, 50, 50, 50, 50,  
-                                                           50, 50, 50, 50, 50, 50, 50, 50}; 
-
+    std::vector<unsigned int> num_fpirls_iter_per_alpha;  // number of iterations for the FPIRLS algorithm for the single initialization
+    for(int i = 0; i < alphas.size(); ++i){
+        num_fpirls_iter_per_alpha.push_back(50); 
+    }
     unsigned int num_fpirls_iter_multiple = 200; // number of iterations for the FPIRLS algorithm for the single initialization
 
     double gamma0 = 1.;   // initial crossing penalty parameter 
@@ -2205,13 +2214,13 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
 
             std::cout << "-----------------------MULTIPLE running---------------" << std::endl;
 
-            std::string solutions_path_mult; 
+            std::string solutions_path_mult = solutions_path;
+            if(extended_seq){
+                solutions_path_mult += "/all";
+            } 
             if(!cluster){
-                solutions_path_mult = solutions_path + "/g_" + gamma0_str;
-            } else{
-                solutions_path_mult = solutions_path;
-            }
-            
+                solutions_path_mult += "/g_" + gamma0_str;
+            } 
 
 
             // Start measuring time
@@ -2271,33 +2280,33 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
                 }
             }
 
-            // // Save solution
-            // DMatrix<double> computedF = model.f();
-            // const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            // std::ofstream filef(solutions_path_mult +  "/f_all.csv");
-            // if(filef.is_open()){
-            //     filef << computedF.format(CSVFormatf);
-            //     filef.close();
-            // }
+            // Save solution
+            DMatrix<double> computedF = model.f();
+            const static Eigen::IOFormat CSVFormatf(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            std::ofstream filef(solutions_path_mult +  "/f_all.csv");
+            if(filef.is_open()){
+                filef << computedF.format(CSVFormatf);
+                filef.close();
+            }
 
-            // DMatrix<double> computedFn = model.Psi_mult()*model.f();
-            // const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            // std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
-            // if(filefn.is_open()){
-            //     filefn << computedFn.format(CSVFormatfn);
-            //     filefn.close();
-            // }
+            DMatrix<double> computedFn = model.Psi_mult()*model.f();
+            const static Eigen::IOFormat CSVFormatfn(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+            std::ofstream filefn(solutions_path_mult + "/fn_all.csv");
+            if(filefn.is_open()){
+                filefn << computedFn.format(CSVFormatfn);
+                filefn.close();
+            }
 
             
-            // if(model_type == "param"){
-            //     DMatrix<double> computedBeta = model.beta();
-            //     const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
-            //     std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
-            //     if(filebeta.is_open()){
-            //         filebeta << computedBeta.format(CSVFormatbeta);
-            //         filebeta.close();
-            //     }
-            // }
+            if(model_type == "param"){
+                DMatrix<double> computedBeta = model.beta();
+                const static Eigen::IOFormat CSVFormatbeta(Eigen::FullPrecision, Eigen::DontAlignCols, ", ", "\n");
+                std::ofstream filebeta(solutions_path_mult + "/beta_all.csv");
+                if(filebeta.is_open()){
+                    filebeta << computedBeta.format(CSVFormatbeta);
+                    filebeta.close();
+                }
+            }
         }
         
 
