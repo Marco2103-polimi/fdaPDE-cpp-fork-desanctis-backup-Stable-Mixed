@@ -1985,8 +1985,7 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
         alphas = {0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800,
                     0.825, 0.850, 0.875, 0.900, 0.925, 0.950, 0.975};
     } else{
-        alphas = {0.010, 0.050, 0.100, 0.150, 0.200, 0.250, 0.300,
-                  0.350, 0.400, 0.450, 0.500, 0.550, 0.600, 
+        alphas = {0.010, 0.100, 0.200, 0.500,  
                   0.650, 0.675, 0.700, 0.725, 0.750, 0.775, 0.800,
                   0.825, 0.850, 0.875, 0.900, 0.925, 0.950, 0.975};
     }
@@ -2010,8 +2009,8 @@ TEST(case_study_mqsrpde_run_obsrip_north, PM10_restricted_obsrip_north) {
         }
     }
 
-    bool single_est = false;
-    bool mult_est = true;
+    bool single_est = true;
+    bool mult_est = false;
     bool compute_times = true; 
 
     std::vector<unsigned int> num_fpirls_iter_per_alpha;  // number of iterations for the FPIRLS algorithm for the single initialization
